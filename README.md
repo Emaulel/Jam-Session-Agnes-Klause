@@ -19,7 +19,7 @@ site/
 ├── stuecke.html        Liste der aktuellen Stücke (optional mit YouTube-Link)
 ├── kontakt.html        Kontakt (E-Mail, Telefon, Facebook, Adresse) + Bandmitglieder
 ├── impressum.html      Impressum
-├── datenschutz.html    Datenschutz (Hosting-Anbieter noch als Platzhalter)
+├── datenschutz.html    Datenschutz (Hosting: GitHub Pages)
 └── assets/
     ├── css/style.css   gesamtes Stylesheet (minimal, schwarz-weiß)
     ├── js/data.js      ← Inhalte: Termine, Stücke, Band, Galerie
@@ -66,5 +66,6 @@ Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt
 
 - **Kontaktdaten & Impressum** wurden vom Termin-Flyer übernommen (Peter Dilling, Franziskus Wendels, Agnes Klause,
   Weißenburgstr. 8a, 50670 Köln). Der Facebook-Name steht ohne Link auf der Kontaktseite, da keine URL hinterlegt ist.
-- **Noch Platzhalter**: die Stücke, der Hosting-Anbieter im Datenschutz; Impressum/Datenschutz vor Veröffentlichung prüfen lassen.
+- **Datenschutz**: Als Hosting-Anbieter ist GitHub Pages (GitHub, Inc., ein Unternehmen der Microsoft Corporation, USA) eingetragen.
+- **Noch Platzhalter**: die Stücke; Impressum/Datenschutz sind Entwürfe und sollten vor Veröffentlichung rechtlich geprüft werden.
 - **Veröffentlichen**: Der Ordner `site/` kann unverändert z. B. bei GitHub Pages, Netlify oder einem eigenen Webspace hochgeladen werden.
