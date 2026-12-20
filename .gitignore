@@ -1,0 +1,23 @@
+# Rohmaterial & Design-Export – bleiben erstmal nur lokal
+/design/
+/media/
+
+# Abhängigkeiten & Builds
+node_modules/
+dist/
+build/
+
+# Umgebung & Secrets
+.env
+.env.*
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+npm-debug.log*
