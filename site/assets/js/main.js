@@ -186,6 +186,45 @@
     }
   }
 
+  /* ---------- Mobile Navigation (3-Balken-Menü) ---------- */
+
+  var navToggle = document.querySelector('.nav-toggle');
+  var siteNav = el('site-nav');
+
+  if (navToggle && siteNav) {
+    var setNavOpen = function (open) {
+      navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      navToggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+      siteNav.classList.toggle('is-open', open);
+    };
+
+    navToggle.addEventListener('click', function (event) {
+      event.stopPropagation();
+      setNavOpen(navToggle.getAttribute('aria-expanded') !== 'true');
+    });
+
+    siteNav.addEventListener('click', function (event) {
+      if (event.target.closest('a')) setNavOpen(false);
+    });
+
+    document.addEventListener('click', function (event) {
+      if (siteNav.classList.contains('is-open') && !siteNav.contains(event.target) && !navToggle.contains(event.target)) {
+        setNavOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && siteNav.classList.contains('is-open')) {
+        setNavOpen(false);
+        navToggle.focus();
+      }
+    });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 640) setNavOpen(false);
+    });
+  }
+
   /* ---------- Aktuelles Jahr im Footer ---------- */
 
   var year = String(new Date().getFullYear());

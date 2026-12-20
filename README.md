@@ -57,6 +57,7 @@ Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt
 - **Startseite**: Hero („Die Jam Session im Agnesviertel Köln“ + großes GIF), Termine 2027, Galerie mit Lightbox.
   Die früheren Untertexte („Jazz, Blues & mehr · Live“ und der Einleitungssatz) sowie der frühere Kontakt- und Stücke-Block sind entfernt.
 - **Unterseiten**: `stuecke.html` und `kontakt.html` (mit Bandmitgliedern); die früheren Seiten `termine.html` und `galerie.html` gibt es nicht mehr.
+- **Mobile Navigation**: Auf schmalen Bildschirmen (bis 640 px) öffnet ein 3-Balken-Menü oben rechts die Links „Stücke“ und „Kontakt“ als Dropdown; am Desktop stehen sie normal nebeneinander.
 - **Termine**: nur Datum, Wochentag und Uhrzeit (20–22 Uhr), „Eintritt frei“ als Hinweis – keine Location-Angaben pro Termin.
 - **Galerie**: die drei Fotos in einer Reihe; Klick öffnet die Lightbox (Pfeiltasten, Escape). Das GIF ist das Hero-Bild oben
   und füllt die volle Inhaltsbreite.
@@ -64,7 +65,7 @@ Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt
 
 ## Hinweise
 
-- **Kontaktdaten** (E-Mail, Telefon, Facebook-Name, Adresse) wurden vom Termin-Flyer übernommen. Der Facebook-Name steht ohne Link auf der Kontaktseite, da keine URL hinterlegt ist.
+- **Kontaktdaten** (E-Mail, Telefon, Facebook-Name, Adresse) wurden vom Termin-Flyer übernommen. Der Facebook-Name ist auf der Kontaktseite mit der Facebook-Gruppe verlinkt.
 - **Impressum**: Verantwortlicher ist Franziskus Wendels, Melchiorstr. 31, 50670 Köln (von franziskus-wendels.de übernommen, Rechtsangaben auf § 5 DDG / § 18 Abs. 2 MStV aktualisiert); Haftungs- und Urheberrechtshinweis ergänzt. Die Datenschutzerklärung von franziskus-wendels.de wurde bewusst nicht übernommen (veraltet, u. a. Privacy Shield, und nicht auf diese Seite zugeschnitten).
 - **Datenschutz**: Als Hosting-Anbieter ist GitHub Pages (GitHub, Inc., ein Unternehmen der Microsoft Corporation, USA) eingetragen.
 - **Noch Platzhalter**: die Stücke; Impressum/Datenschutz sind Entwürfe und sollten vor Veröffentlichung rechtlich geprüft werden.
