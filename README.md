@@ -54,7 +54,7 @@ Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt
 
 - **Minimalistisch in Schwarz-Weiß**: weißer Hintergrund, schwarze Systemschrift (Helvetica/Arial), feine graue Linien,
   viel Weißraum, keine dekorativen Farben oder Fremdschriften.
-- **Startseite**: Hero („Einfach gute Live-Musik.“ + großes Foto), Termine 2027, Galerie mit Lightbox.
+- **Startseite**: Hero („Die Jam Session im Agnesviertel Köln“ + großes GIF), Termine 2027, Galerie mit Lightbox.
   Die früheren Untertexte („Jazz, Blues & mehr · Live“ und der Einleitungssatz) sowie der frühere Kontakt- und Stücke-Block sind entfernt.
 - **Unterseiten**: `stuecke.html` und `kontakt.html` (mit Bandmitgliedern); die früheren Seiten `termine.html` und `galerie.html` gibt es nicht mehr.
 - **Termine**: nur Datum, Wochentag und Uhrzeit (20–22 Uhr), „Eintritt frei“ als Hinweis – keine Location-Angaben pro Termin.
