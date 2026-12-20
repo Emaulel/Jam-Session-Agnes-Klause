@@ -120,7 +120,7 @@
           return (
             '<figure class="gallery-item">' +
               '<button class="gallery-open" type="button" data-index="' + i + '" ' +
-                'aria-label="Bild vergrößern: ' + esc(item.caption || item.alt || '') + '">' +
+                'aria-label="Bild vergrößern: ' + esc(item.alt || '') + '">' +
                 '<img src="' + esc(item.src) + '" alt="' + esc(item.alt || '') + '"' +
                   (i > 0 ? ' loading="lazy"' : '') + ' decoding="async">' +
               '</button>' +
@@ -129,20 +129,27 @@
         }).join('')
       : '<p class="muted">Noch keine Bilder vorhanden.</p>';
 
+    /* Das Hero-Bild (GIF) ist das erste Bild in der Vollbildansicht, danach folgen die Galerie-Bilder */
+    var heroTrigger = document.querySelector('.hero-open');
+    var heroImg = heroTrigger ? heroTrigger.querySelector('img') : null;
+    var lightboxItems = galleryItems.slice();
+
+    if (heroImg) {
+      lightboxItems.unshift({ src: heroImg.getAttribute('src'), alt: heroImg.getAttribute('alt') || '' });
+    }
+
     var dialog = el('lightbox');
-    if (dialog && galleryItems.length && typeof dialog.showModal === 'function') {
+    if (dialog && lightboxItems.length && typeof dialog.showModal === 'function') {
       var lightboxImg = el('lightbox-img');
-      var lightboxCaption = el('lightbox-caption');
       var lightboxCounter = el('lightbox-counter');
       var currentIndex = 0;
 
       var showImage = function (index) {
-        currentIndex = (index + galleryItems.length) % galleryItems.length;
-        var item = galleryItems[currentIndex];
+        currentIndex = (index + lightboxItems.length) % lightboxItems.length;
+        var item = lightboxItems[currentIndex];
         lightboxImg.src = item.src;
         lightboxImg.alt = item.alt || '';
-        lightboxCaption.textContent = item.caption || '';
-        lightboxCounter.textContent = (currentIndex + 1) + ' / ' + galleryItems.length;
+        lightboxCounter.textContent = (currentIndex + 1) + ' / ' + lightboxItems.length;
       };
 
       var openLightbox = function (index) {
@@ -155,16 +162,29 @@
         if (dialog.open) dialog.close();
       };
 
+      if (heroTrigger) {
+        heroTrigger.addEventListener('click', function () { openLightbox(0); });
+      }
+
       galleryGrid.addEventListener('click', function (event) {
         var trigger = event.target.closest('.gallery-open');
-        if (trigger) openLightbox(Number(trigger.getAttribute('data-index')) || 0);
+        if (trigger) {
+          openLightbox((Number(trigger.getAttribute('data-index')) || 0) + (heroImg ? 1 : 0));
+        }
       });
 
       el('lightbox-close').addEventListener('click', closeLightbox);
       el('lightbox-prev').addEventListener('click', function () { showImage(currentIndex - 1); });
       el('lightbox-next').addEventListener('click', function () { showImage(currentIndex + 1); });
 
+      /* Wischen auf dem Handy: nach links = nächstes Bild, nach rechts = vorheriges */
+      var touchStartX = 0;
+      var touchStartY = 0;
+      var touchTracking = false;
+      var lastSwipeAt = 0;
+
       dialog.addEventListener('click', function (event) {
+        if (Date.now() - lastSwipeAt < 400) return;
         if (event.target === dialog || event.target.classList.contains('lightbox-inner')) {
           closeLightbox();
         }
@@ -178,6 +198,32 @@
           event.preventDefault();
           showImage(currentIndex + 1);
         }
+      });
+
+      dialog.addEventListener('touchstart', function (event) {
+        if (event.touches.length !== 1) {
+          touchTracking = false;
+          return;
+        }
+        touchStartX = event.touches[0].clientX;
+        touchStartY = event.touches[0].clientY;
+        touchTracking = true;
+      }, { passive: true });
+
+      dialog.addEventListener('touchend', function (event) {
+        if (!touchTracking) return;
+        touchTracking = false;
+        var touch = event.changedTouches[0];
+        if (!touch) return;
+        var deltaX = touch.clientX - touchStartX;
+        var deltaY = touch.clientY - touchStartY;
+        if (Math.abs(deltaX) < 40 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
+        lastSwipeAt = Date.now();
+        showImage(currentIndex + (deltaX < 0 ? 1 : -1));
+      }, { passive: true });
+
+      dialog.addEventListener('touchcancel', function () {
+        touchTracking = false;
       });
 
       dialog.addEventListener('close', function () {

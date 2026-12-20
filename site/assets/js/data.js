@@ -35,22 +35,20 @@ window.SITE_DATA = {
     { name: 'Franziskus Wendels', instrument: 'Altsaxophon, Gesang' }
   ],
 
-  /* Galerie auf der Startseite – das Hero-Bild (live-jam.gif) steht fest in index.html */
+  /* Galerie auf der Startseite – das Hero-Bild (live-jam.gif) steht fest in index.html
+     und ist in der Vollbildansicht das erste Bild, danach folgen diese drei Fotos. */
   gallery: [
     {
       src: 'assets/img/live-pub.jpg',
-      alt: 'Die Band spielt vor vollem Publikum in der Agnes Klause',
-      caption: 'Die Band live vor Publikum'
+      alt: 'Die Band spielt vor vollem Publikum in der Agnes Klause'
     },
     {
       src: 'assets/img/live-saxophon.jpg',
-      alt: 'Drei Musiker auf der Bühne: Kontrabass und zwei Saxofone vor einer roten Telefonzelle',
-      caption: 'Kontrabass und zwei Saxofone'
+      alt: 'Drei Musiker auf der Bühne: Kontrabass und zwei Saxofone vor einer roten Telefonzelle'
     },
     {
       src: 'assets/img/live-buehne.jpg',
-      alt: 'Sängerin am Mikrofon, Saxofonist und Keyboarder bei einem Live-Auftritt',
-      caption: 'Gesang, Saxofon und Keyboard'
+      alt: 'Sängerin am Mikrofon, Saxofonist und Keyboarder bei einem Live-Auftritt'
     }
   ]
 };

@@ -187,10 +187,25 @@ button {
   text-wrap: balance;
 }
 
-/* Hero-Bild (GIF) über die volle Inhaltsbreite */
+/* Hero-Bild (GIF) über die volle Inhaltsbreite, klickbar für die Vollbildansicht */
+.hero-open {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: #f2f2f2;
+  border: 0;
+  cursor: zoom-in;
+}
+
 .hero-img {
   width: 100%;
   height: auto;
+  transition: opacity 0.2s ease;
+}
+
+.hero-open:hover .hero-img {
+  opacity: 0.88;
 }
 
 /* ---------- Abschnitte ---------- */

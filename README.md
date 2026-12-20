@@ -45,8 +45,9 @@ Alle Listen stehen zentral in **`site/assets/js/data.js`**:
 - **Stücke**: `pieces` – `{ title, meta, youtube }`. Keine Audiodateien, nur eine Liste; ist `youtube` gesetzt,
   erscheint beim Stück ein Link „YouTube ↗“ (öffnet in neuem Tab).
 - **Band**: `band` – `{ name, instrument }` (aktuell Peter Dilling – Kontrabass, Franziskus Wendels – Altsaxophon, Gesang).
-- **Galerie**: `gallery` – `{ src, alt, caption }`. Aktuell: `live-pub.jpg`, `live-saxophon.jpg`, `live-buehne.jpg`.
-  Das GIF (`live-jam.gif`) ist das große Hero-Bild oben und steht fest in `index.html`.
+- **Galerie**: `gallery` – `{ src, alt }` (Alt-Text nur für Screenreader, keine sichtbaren Bildunterschriften).
+  Aktuell: `live-pub.jpg`, `live-saxophon.jpg`, `live-buehne.jpg`. Das GIF (`live-jam.gif`) ist das große Hero-Bild oben
+  und steht fest in `index.html`; es ist in der Vollbildansicht das erste Bild.
 
 Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt.html`.
 
@@ -59,8 +60,9 @@ Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt
 - **Unterseiten**: `stuecke.html` und `kontakt.html` (mit Bandmitgliedern); die früheren Seiten `termine.html` und `galerie.html` gibt es nicht mehr.
 - **Mobile Navigation**: Auf schmalen Bildschirmen (bis 640 px) öffnet ein 3-Balken-Menü oben rechts die Links „Stücke“ und „Kontakt“ als Dropdown; am Desktop stehen sie normal nebeneinander.
 - **Termine**: nur Datum, Wochentag und Uhrzeit (20–22 Uhr), „Eintritt frei“ als Hinweis – keine Location-Angaben pro Termin.
-- **Galerie**: die drei Fotos in einer Reihe; Klick öffnet die Lightbox (Pfeiltasten, Escape). Das GIF ist das Hero-Bild oben
-  und füllt die volle Inhaltsbreite.
+- **Galerie & Lightbox**: die drei Fotos in einer Reihe, das GIF als Hero-Bild oben – alle vier Bilder lassen sich anklicken
+  und in der Vollbildansicht ansehen (GIF zuerst, dann die drei Fotos; Zähler „1 / 4“, keine Bildunterschriften).
+  Navigation per Pfeiltasten, ←/→-Buttons und auf dem Handy durch Wischen (links = nächstes, rechts = vorheriges Bild).
 - **Bilder**: Die beiden 4000×3000-Fotos wurden fürs Web auf 2000 px Breite verkleinert; Originale bleiben in `media/`.
 
 ## Hinweise
