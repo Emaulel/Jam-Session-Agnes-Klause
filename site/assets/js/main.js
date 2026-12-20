@@ -225,6 +225,22 @@
     });
   }
 
+  /* ---------- Karten-Link: Apple Maps auf iOS, Google Maps sonst ---------- */
+
+  var mapLinks = document.querySelectorAll('[data-map-link]');
+  if (mapLinks.length) {
+    var userAgent = navigator.userAgent || '';
+    var platform = navigator.platform || '';
+    var isAppleMobile = /iPhone|iPad|iPod/.test(userAgent) || (platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+    if (isAppleMobile) {
+      Array.prototype.forEach.call(mapLinks, function (link) {
+        var appleUrl = link.getAttribute('data-apple-url');
+        if (appleUrl) link.href = appleUrl;
+      });
+    }
+  }
+
   /* ---------- Aktuelles Jahr im Footer ---------- */
 
   var year = String(new Date().getFullYear());

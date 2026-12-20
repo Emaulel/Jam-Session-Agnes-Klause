@@ -66,6 +66,8 @@ Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt
 ## Hinweise
 
 - **Kontaktdaten** (E-Mail, Telefon, Facebook-Name, Adresse) wurden vom Termin-Flyer übernommen. Der Facebook-Name ist auf der Kontaktseite mit der Facebook-Gruppe verlinkt.
+- **Adresse auf der Kontaktseite** ist antippbar und öffnet die Karten-App: auf iPhone/iPad Apple Maps, sonst Google Maps (Standardkarte).
+- **E-Mail in der Datenschutzerklärung** (Verantwortliche Stelle): mail@franziskus-wendels.de.
 - **Impressum**: Verantwortlicher ist Franziskus Wendels, Melchiorstr. 31, 50670 Köln (von franziskus-wendels.de übernommen, Rechtsangaben auf § 5 DDG / § 18 Abs. 2 MStV aktualisiert); Haftungs- und Urheberrechtshinweis ergänzt. Die Datenschutzerklärung von franziskus-wendels.de wurde bewusst nicht übernommen (veraltet, u. a. Privacy Shield, und nicht auf diese Seite zugeschnitten).
 - **Datenschutz**: Als Hosting-Anbieter ist GitHub Pages (GitHub, Inc., ein Unternehmen der Microsoft Corporation, USA) eingetragen.
 - **Noch Platzhalter**: die Stücke; Impressum/Datenschutz sind Entwürfe und sollten vor Veröffentlichung rechtlich geprüft werden.
