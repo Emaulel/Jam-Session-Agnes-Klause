@@ -1,13 +1,13 @@
-# Jam Session Agnesklause – Band-Website
+# Jam Session Agnes Klause – Band-Website
 
-Statische Website für die Band **Jam Session Agnesklause**, umgesetzt auf Basis des Claude-Designs.
+Statische Website für die Band **Jam Session Agnes Klause**.
 Kein Build-Tool, kein Framework – reines HTML, CSS und JavaScript.
 
 ## Struktur
 
 | Ordner | Inhalt | Versioniert? |
 | --- | --- | --- |
-| `site/` | die fertige Website (Start, Termine, Galerie, Impressum, Datenschutz) | ja |
+| `site/` | die Website (Start, Stücke, Kontakt, Impressum, Datenschutz) | ja |
 | `design/` | Claude-Design-Export als Referenz – vormals `template/` | nein (in `.gitignore`) |
 | `media/` | Rohbilder & GIF – vormals `Erste Bilder/` | nein (in `.gitignore`) |
 
@@ -15,17 +15,16 @@ Kein Build-Tool, kein Framework – reines HTML, CSS und JavaScript.
 
 ```
 site/
-├── index.html          Startseite (Hero, nächste Termine, Stücke, Band, Kontakt)
-├── termine.html        alle Termine
-├── galerie.html        Bildergalerie mit Lightbox
-├── impressum.html      Impressum (Platzhalter)
-├── datenschutz.html    Datenschutz (Platzhalter)
+├── index.html          Startseite: Hero mit GIF, Termine 2027, Galerie mit Lightbox
+├── stuecke.html        Liste der aktuellen Stücke (optional mit YouTube-Link)
+├── kontakt.html        Kontakt (E-Mail, Telefon, Facebook, Adresse) + Bandmitglieder
+├── impressum.html      Impressum
+├── datenschutz.html    Datenschutz (Hosting-Anbieter noch als Platzhalter)
 └── assets/
-    ├── css/style.css   gesamtes Stylesheet
-    ├── js/data.js      ← Inhalte: Termine, Stücke, Band, Kontakt, Galerie
-    ├── js/main.js      Rendering, mobile Navigation, Lightbox
-    ├── fonts/          Fraunces & DM Sans (lokal gehostet)
-    └── img/            optimierte Bilder für die Website
+    ├── css/style.css   gesamtes Stylesheet (minimal, schwarz-weiß)
+    ├── js/data.js      ← Inhalte: Termine, Stücke, Band, Galerie
+    ├── js/main.js      Rendering und Lightbox
+    └── img/            optimierte Bilder + Favicon
 ```
 
 ## Website lokal ansehen
@@ -41,23 +40,31 @@ Danach öffnen: <http://localhost:8000/>
 
 Alle Listen stehen zentral in **`site/assets/js/data.js`**:
 
-- **Termine**: `events` – `{ date: '2027-01-14', time: '20:00', note: 'Eintritt frei' }`.
-  Vergangene Termine werden automatisch ausgeblendet. Die drei aktuell eingetragenen Termine sind Platzhalter.
+- **Termine**: `events` – `{ date: '2027-01-15', start: '20:00', end: '22:00' }`.
+  Die 11 Termine für 2027 sind eingetragen; vergangene Termine werden automatisch ausgeblendet.
 - **Stücke**: `pieces` – `{ title, meta, youtube }`. Keine Audiodateien, nur eine Liste; ist `youtube` gesetzt,
-  erscheint beim Stück ein Button „Auf YouTube ansehen“ (öffnet in neuem Tab).
-- **Band**: `band` – `{ name, instrument, photo }` (`photo` optional, z. B. `assets/img/portraet-name.jpg`).
-- **Kontakt**: `contact` – E-Mail und optionale Social-Links (Instagram, YouTube, Spotify); leere Einträge werden ausgeblendet.
-- **Galerie**: `gallery` – `{ src, alt, caption, badge }`.
+  erscheint beim Stück ein Link „YouTube ↗“ (öffnet in neuem Tab).
+- **Band**: `band` – `{ name, instrument }` (aktuell Peter Dilling – Kontrabass, Franziskus Wendels – Altsaxophon, Gesang).
+- **Galerie**: `gallery` – `{ src, alt, caption }`. Aktuell: `live-pub.jpg`, `live-saxophon.jpg`, `live-buehne.jpg`.
+  Das GIF (`live-jam.gif`) ist das große Hero-Bild oben und steht fest in `index.html`.
+
+Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt.html`.
+
+## Design & Aufbau
+
+- **Minimalistisch in Schwarz-Weiß**: weißer Hintergrund, schwarze Systemschrift (Helvetica/Arial), feine graue Linien,
+  viel Weißraum, keine dekorativen Farben oder Fremdschriften.
+- **Startseite**: Hero („Einfach gute Live-Musik.“ + großes Foto), Termine 2027, Galerie mit Lightbox.
+  Die früheren Untertexte („Jazz, Blues & mehr · Live“ und der Einleitungssatz) sowie der frühere Kontakt- und Stücke-Block sind entfernt.
+- **Unterseiten**: `stuecke.html` und `kontakt.html` (mit Bandmitgliedern); die früheren Seiten `termine.html` und `galerie.html` gibt es nicht mehr.
+- **Termine**: nur Datum, Wochentag und Uhrzeit (20–22 Uhr), „Eintritt frei“ als Hinweis – keine Location-Angaben pro Termin.
+- **Galerie**: die drei Fotos in einer Reihe; Klick öffnet die Lightbox (Pfeiltasten, Escape). Das GIF ist das Hero-Bild oben
+  und füllt die volle Inhaltsbreite.
+- **Bilder**: Die beiden 4000×3000-Fotos wurden fürs Web auf 2000 px Breite verkleinert; Originale bleiben in `media/`.
 
 ## Hinweise
 
-- **Design-Überarbeitung**: Der Hero-Titel ist jetzt „Einfach gute Live-Musik.“ statt „Live-Musik, die den Abend trägt.“;
-  Schriften, Farben und Aufbau sind geblieben.
-- **Keine Ortsangaben**: Termine zeigen nur Wochentag, Datum, Uhrzeit und optional einen Hinweis – keine Location, keine Stadt.
-  Der frühere Booking-Block („Wir spielen auch bei euch“) und das Kontaktformular ohne Funktion sind entfernt.
-- **Stücke**: Die Audio-Player aus der Vorlage sind durch eine reine Liste ersetzt.
-- **Bilder**: Alle vier Motive aus `media/` sind in `site/assets/img/` optimiert übernommen (die beiden 4000×3000-Fotos
-  auf 2000 px Breite verkleinert) und auf der Galerie-Seite mit Lightbox zu sehen.
-- **Schriften** werden lokal aus `site/assets/fonts/` geladen (kein Google-Fonts-Aufruf).
-- **Noch Platzhalter**: E-Mail-Adresse, Termine, Stücke, Bandmitglieder, Impressum und Datenschutz.
+- **Kontaktdaten & Impressum** wurden vom Termin-Flyer übernommen (Peter Dilling, Franziskus Wendels, Agnes Klause,
+  Weißenburgstr. 8a, 50670 Köln). Der Facebook-Name steht ohne Link auf der Kontaktseite, da keine URL hinterlegt ist.
+- **Noch Platzhalter**: die Stücke, der Hosting-Anbieter im Datenschutz; Impressum/Datenschutz vor Veröffentlichung prüfen lassen.
 - **Veröffentlichen**: Der Ordner `site/` kann unverändert z. B. bei GitHub Pages, Netlify oder einem eigenen Webspace hochgeladen werden.

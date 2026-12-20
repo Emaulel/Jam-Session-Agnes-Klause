@@ -1,15 +1,12 @@
 /* ==========================================================================
-   Jam Session Agnesklause – Seitenlogik
-   Rendert Termine, Stücke, Band, Kontakt und Galerie aus assets/js/data.js.
+   Jam Session Agnes Klause – Seitenlogik
+   Rendert Termine, Stücke, Band und Galerie aus assets/js/data.js.
    ========================================================================== */
 
 (function () {
   'use strict';
 
   var data = window.SITE_DATA || {};
-
-  var MONTHS_SHORT = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ'];
-  var MONTHS_LONG = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   var WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
 
   function el(id) {
@@ -28,10 +25,22 @@
     return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   }
 
-  function upcomingEvents() {
+  function pad2(number) {
+    return String(number).padStart(2, '0');
+  }
+
+  function shortHour(time) {
+    return time ? String(time).replace(':00', '') : '';
+  }
+
+  /* ---------- Termine ---------- */
+
+  var eventList = el('event-list');
+  if (eventList) {
     var today = new Date();
     today.setHours(0, 0, 0, 0);
-    return (data.events || [])
+
+    var events = (data.events || [])
       .filter(function (ev) {
         var date = parseDate(ev.date);
         return !isNaN(date) && date >= today;
@@ -39,155 +48,65 @@
       .sort(function (a, b) {
         return parseDate(a.date) - parseDate(b.date);
       });
+
+    eventList.innerHTML = events.length
+      ? events.map(function (ev) {
+          var date = parseDate(ev.date);
+          var clock = ev.start ? shortHour(ev.start) + (ev.end ? '–' + shortHour(ev.end) : '') + ' Uhr' : '';
+
+          return (
+            '<li class="event-row">' +
+              '<time class="event-date" datetime="' + esc(ev.date) + '">' +
+                pad2(date.getDate()) + '.' + pad2(date.getMonth() + 1) + '.' + date.getFullYear() +
+              '</time>' +
+              '<span class="event-day">' + WEEKDAYS[date.getDay()] + '</span>' +
+              '<span class="event-time">' + esc(clock) + '</span>' +
+            '</li>'
+          );
+        }).join('')
+      : '<li class="event-empty">Aktuell sind keine Termine eingetragen.</li>';
   }
 
-  function emptyState(title, text) {
-    return (
-      '<div class="empty-state">' +
-      '<p class="empty-title">' + esc(title) + '</p>' +
-      '<p class="empty-text">' + esc(text) + '</p>' +
-      '</div>'
-    );
-  }
-
-  /* ---------- Termine ---------- */
-
-  function eventRow(ev, index, showNoteOnRight) {
-    var date = parseDate(ev.date);
-    var title = WEEKDAYS[date.getDay()] + ', ' + date.getDate() + '. ' + MONTHS_LONG[date.getMonth()];
-
-    var meta = ev.time ? ev.time + ' Uhr' : '';
-    if (!showNoteOnRight && ev.note) {
-      meta += (meta ? ' · ' : '') + ev.note;
-    }
-
-    var badgeClass = 'date-badge' + (showNoteOnRight && index > 0 ? ' date-badge--muted' : '');
-
-    return (
-      '<article class="date-row">' +
-        '<div class="' + badgeClass + '" aria-hidden="true">' +
-          '<span class="date-day">' + date.getDate() + '</span>' +
-          '<span class="date-mon">' + MONTHS_SHORT[date.getMonth()] + '</span>' +
-        '</div>' +
-        '<div class="date-body">' +
-          '<p class="date-title">' + esc(title) + '</p>' +
-          (meta ? '<p class="date-meta">' + esc(meta) + '</p>' : '') +
-        '</div>' +
-        (showNoteOnRight && ev.note ? '<p class="date-note">' + esc(ev.note) + '</p>' : '') +
-      '</article>'
-    );
-  }
-
-  var homeDates = el('home-dates');
-  if (homeDates) {
-    var limit = Number(homeDates.getAttribute('data-limit')) || 3;
-    var nextDates = upcomingEvents().slice(0, limit);
-    homeDates.classList.toggle('is-empty', nextDates.length === 0);
-    homeDates.innerHTML = nextDates.length
-      ? nextDates.map(function (ev, i) { return eventRow(ev, i, false); }).join('')
-      : emptyState(
-          'Die nächsten Termine folgen in Kürze.',
-          'Schau bald wieder vorbei – sobald neue Termine feststehen, findest du sie hier.'
-        );
-  }
-
-  var allDates = el('all-dates');
-  if (allDates) {
-    var events = upcomingEvents();
-    allDates.classList.toggle('is-empty', events.length === 0);
-    allDates.innerHTML = events.length
-      ? events.map(function (ev, i) { return eventRow(ev, i, true); }).join('')
-      : emptyState(
-          'Noch keine Termine eingetragen.',
-          'Die nächsten Termine werden hier bekannt gegeben, sobald sie feststehen.'
-        );
-  }
-
-  /* ---------- Aktuelle Stücke (Liste, keine Player) ---------- */
+  /* ---------- Stücke ---------- */
 
   var pieceList = el('piece-list');
   if (pieceList) {
     var pieces = data.pieces || [];
     pieceList.innerHTML = pieces.length
-      ? pieces.map(function (piece, i) {
-          var nr = String(i + 1).padStart(2, '0');
+      ? pieces.map(function (piece) {
           var link = piece.youtube
-            ? '<a class="btn-small piece-link" href="' + esc(piece.youtube) + '" target="_blank" rel="noopener noreferrer" ' +
-              'aria-label="' + esc(piece.title) + ' auf YouTube ansehen (öffnet in neuem Tab)">' +
-              'Auf YouTube ansehen <span aria-hidden="true">↗</span></a>'
+            ? '<a class="piece-link" href="' + esc(piece.youtube) + '" target="_blank" rel="noopener noreferrer" ' +
+              'aria-label="' + esc(piece.title) + ' auf YouTube ansehen (öffnet in neuem Tab)">YouTube ↗</a>'
             : '';
 
           return (
-            '<article class="piece-row">' +
-              '<span class="piece-nr" aria-hidden="true">' + nr + '</span>' +
-              '<div class="piece-body">' +
-                '<p class="piece-title">' + esc(piece.title) + '</p>' +
-                (piece.meta ? '<p class="piece-meta">' + esc(piece.meta) + '</p>' : '') +
+            '<li class="piece-row">' +
+              '<div class="piece-main">' +
+                '<span class="piece-title">' + esc(piece.title) + '</span>' +
+                (piece.meta ? '<span class="piece-meta">' + esc(piece.meta) + '</span>' : '') +
               '</div>' +
               link +
-            '</article>'
+            '</li>'
           );
         }).join('')
-      : emptyState('Noch keine Stücke eingetragen.', 'Unsere aktuelle Setlist folgt in Kürze.');
+      : '<li class="piece-empty muted">Noch keine Stücke eingetragen.</li>';
   }
 
   /* ---------- Band ---------- */
 
-  var bandGrid = el('band-grid');
-  if (bandGrid) {
+  var bandList = el('band-list');
+  if (bandList) {
     var band = data.band || [];
-    var bandSection = el('band');
-    if (!band.length && bandSection) {
-      bandSection.hidden = true;
-    } else {
-      bandGrid.innerHTML = band.map(function (member) {
-        var photo = member.photo
-          ? '<img src="' + esc(member.photo) + '" alt="Porträt von ' + esc(member.name) + '" loading="lazy" decoding="async">'
-          : '<span>Porträt folgt</span>';
-
-        return (
-          '<article class="band-card">' +
-            '<div class="band-photo">' + photo + '</div>' +
-            '<p class="band-name">' + esc(member.name) + '</p>' +
-            (member.instrument ? '<p class="band-instrument">' + esc(member.instrument) + '</p>' : '') +
-          '</article>'
-        );
-      }).join('');
-    }
-  }
-
-  /* ---------- Kontakt ---------- */
-
-  var contactCard = el('contact-card');
-  if (contactCard && data.contact) {
-    var contact = data.contact;
-    var socials = [
-      { key: 'instagram', label: 'Instagram' },
-      { key: 'youtube', label: 'YouTube' },
-      { key: 'spotify', label: 'Spotify' }
-    ].filter(function (social) {
-      return Boolean(contact[social.key]);
-    });
-
-    var contactHtml = '';
-    if (contact.email) {
-      contactHtml +=
-        '<p class="contact-label">E-Mail</p>' +
-        '<a class="contact-mail" href="mailto:' + esc(contact.email) + '">' + esc(contact.email) + '</a>';
-    }
-    if (socials.length) {
-      contactHtml +=
-        '<div class="contact-socials">' +
-        socials.map(function (social) {
+    bandList.innerHTML = band.length
+      ? band.map(function (member) {
           return (
-            '<a href="' + esc(contact[social.key]) + '" target="_blank" rel="noopener noreferrer">' +
-            social.label + ' <span aria-hidden="true">↗</span>' +
-            '</a>'
+            '<li class="band-row">' +
+              '<span class="band-name">' + esc(member.name) + '</span>' +
+              (member.instrument ? '<span class="band-instrument">' + esc(member.instrument) + '</span>' : '') +
+            '</li>'
           );
-        }).join('') +
-        '</div>';
-    }
-    contactCard.innerHTML = contactHtml;
+        }).join('')
+      : '<li class="band-row muted">Noch keine Bandmitglieder eingetragen.</li>';
   }
 
   /* ---------- Galerie & Lightbox ---------- */
@@ -198,20 +117,17 @@
 
     galleryGrid.innerHTML = galleryItems.length
       ? galleryItems.map(function (item, i) {
-          var badge = item.badge ? '<span class="gallery-badge">' + esc(item.badge) + '</span>' : '';
           return (
             '<figure class="gallery-item">' +
               '<button class="gallery-open" type="button" data-index="' + i + '" ' +
                 'aria-label="Bild vergrößern: ' + esc(item.caption || item.alt || '') + '">' +
                 '<img src="' + esc(item.src) + '" alt="' + esc(item.alt || '') + '"' +
-                  (i > 1 ? ' loading="lazy"' : '') + ' decoding="async">' +
-                badge +
+                  (i > 0 ? ' loading="lazy"' : '') + ' decoding="async">' +
               '</button>' +
-              '<figcaption class="gallery-caption">' + esc(item.caption || '') + '</figcaption>' +
             '</figure>'
           );
         }).join('')
-      : emptyState('Noch keine Bilder vorhanden.', 'Bald gibt es hier etwas zu sehen.');
+      : '<p class="muted">Noch keine Bilder vorhanden.</p>';
 
     var dialog = el('lightbox');
     if (dialog && galleryItems.length && typeof dialog.showModal === 'function') {
@@ -241,9 +157,7 @@
 
       galleryGrid.addEventListener('click', function (event) {
         var trigger = event.target.closest('.gallery-open');
-        if (trigger) {
-          openLightbox(Number(trigger.getAttribute('data-index')) || 0);
-        }
+        if (trigger) openLightbox(Number(trigger.getAttribute('data-index')) || 0);
       });
 
       el('lightbox-close').addEventListener('click', closeLightbox);
@@ -270,38 +184,6 @@
         document.documentElement.classList.remove('no-scroll');
       });
     }
-  }
-
-  /* ---------- Navigation (mobil) ---------- */
-
-  var navToggle = document.querySelector('.nav-toggle');
-  var navLinks = el('nav-links');
-
-  if (navToggle && navLinks) {
-    var setNavOpen = function (open) {
-      navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      navToggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
-      navLinks.classList.toggle('is-open', open);
-    };
-
-    navToggle.addEventListener('click', function () {
-      setNavOpen(navToggle.getAttribute('aria-expanded') !== 'true');
-    });
-
-    navLinks.addEventListener('click', function (event) {
-      if (event.target.closest('a')) setNavOpen(false);
-    });
-
-    document.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && navLinks.classList.contains('is-open')) {
-        setNavOpen(false);
-        navToggle.focus();
-      }
-    });
-
-    window.addEventListener('resize', function () {
-      if (window.innerWidth > 980) setNavOpen(false);
-    });
   }
 
   /* ---------- Aktuelles Jahr im Footer ---------- */
