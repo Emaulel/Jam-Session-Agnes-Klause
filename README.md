@@ -19,6 +19,8 @@ site/
 ├── kontakt/index.html          Kontakt (E-Mail, Telefon, Facebook, Adresse)
 ├── impressum/index.html        Impressum
 ├── datenschutz/index.html      Datenschutz (Hosting: GitHub Pages)
+├── favicon.ico                 Favicon für Browser & Google (16–128 px)
+├── apple-touch-icon.png        Icon für iOS-Homescreen (180 px)
 └── assets/
     ├── css/style.css           gesamtes Stylesheet (minimal, schwarz-weiß)
     ├── js/data.js              Inhalte: Termine und Galerie (nur auf der Startseite geladen)
@@ -34,7 +36,8 @@ site/
         ├── 08-live-band.jpg            Galerie, Bild 8
         ├── 09-live-ensemble.jpg        Galerie, Bild 9
         ├── 10-live-saxophon-kontrabass.jpg Galerie, Bild 10
-        └── favicon.svg                 Favicon
+        ├── favicon.svg                 Favicon (Vektor, moderner Browser-Fallback)
+        └── favicon-192.png             Favicon (PNG, 192 px)
 ```
 
 Die Unterseiten liegen jeweils als `index.html` in einem eigenen Ordner. Dadurch sind sie ohne `.html`-Endung erreichbar:
