@@ -34,6 +34,30 @@ window.SITE_DATA = {
     {
       src: 'assets/img/04-live-buehne.jpg',
       alt: 'Sängerin am Mikrofon, Saxofonist und Keyboarder bei einem Live-Auftritt'
+    },
+    {
+      src: 'assets/img/20220930_213548_resized.jpg',
+      alt: 'Musiker bei einer Live-Jam-Session in der Agnes Klause'
+    },
+    {
+      src: 'assets/img/20221028_214159.jpg',
+      alt: 'Saxofonist spielt vor Publikum in der Agnes Klause'
+    },
+    {
+      src: 'assets/img/GIF_20260228_133518_643.gif',
+      alt: 'Jam-Session-Musiker bei einem Live-Auftritt'
+    },
+    {
+      src: 'assets/img/20260513_220419.jpg',
+      alt: 'Band mit Sängerin, Schlagzeuger und Keyboarder bei einem Live-Auftritt'
+    },
+    {
+      src: 'assets/img/20260612_220956.jpg',
+      alt: 'Sängerin mit Musikerinnen und Musikern bei der Jam Session'
+    },
+    {
+      src: 'assets/img/20260918_210653.jpg',
+      alt: 'Saxofonist und Kontrabassist spielen vor Publikum'
     }
   ]
 };
