@@ -1,34 +1,38 @@
-# Jam Session Agnes Klause – Band-Website
+# Jam Session Agnes Klause – Website
 
-Statische Website für die Band **Jam Session Agnes Klause**.
-Kein Build-Tool, kein Framework – reines HTML, CSS und JavaScript.
+Statische Website der **Jam Session Agnes Klause** – reines HTML, CSS und JavaScript, ohne Framework oder Build-Schritt.
+Veröffentlicht über GitHub Pages unter <https://agnes-session.de/>.
 
 ## Struktur
 
 | Ordner | Inhalt | Versioniert? |
 | --- | --- | --- |
 | `site/` | die Website (Start, Kontakt, Impressum, Datenschutz) | ja |
-| `design/` | Claude-Design-Export als Referenz – vormals `template/` | nein (in `.gitignore`) |
-| `media/` | Rohbilder & GIF – vormals `Erste Bilder/` | nein (in `.gitignore`) |
+| `design/` | alter Design-Export als lokale Referenz | nein (in `.gitignore`) |
+| `media/` | Rohbilder & Original-GIF | nein (in `.gitignore`) |
 
 ### Innerhalb von `site/`
 
 ```
 site/
-├── index.html          Startseite: Hero mit GIF, Termine 2027, Galerie mit Lightbox
-├── kontakt/index.html      Kontakt (E-Mail, Telefon, Facebook, Adresse)
-├── impressum/index.html    Impressum
-├── datenschutz/index.html  Datenschutz (Hosting: GitHub Pages)
+├── index.html                  Startseite: Hero mit GIF, Termine 2027, Galerie mit Lightbox
+├── kontakt/index.html          Kontakt (E-Mail, Telefon, Facebook, Adresse)
+├── impressum/index.html        Impressum
+├── datenschutz/index.html      Datenschutz (Hosting: GitHub Pages)
 └── assets/
-    ├── css/style.css   gesamtes Stylesheet (minimal, schwarz-weiß)
-    ├── js/data.js      ← Inhalte: Termine, Galerie
-    ├── js/main.js      Rendering und Lightbox
-    └── img/            optimierte Bilder + Favicon
+    ├── css/style.css           gesamtes Stylesheet (minimal, schwarz-weiß)
+    ├── js/data.js              Inhalte: Termine und Galerie (nur auf der Startseite geladen)
+    ├── js/main.js              Rendering, Lightbox, mobile Navigation, Kartenlink, Jahr
+    └── img/
+        ├── 01-live-jam.gif     Hero-Bild, in der Lightbox Bild 1
+        ├── 02-live-pub.jpg     Galerie, Bild 2
+        ├── 03-live-saxophon.jpg Galerie, Bild 3
+        ├── 04-live-buehne.jpg  Galerie, Bild 4
+        └── favicon.svg         Favicon
 ```
 
-Die Unterseiten liegen jeweils als `index.html` in einem eigenen Ordner. Dadurch sind die Adressen auf GitHub Pages
-ohne `.html`-Endung erreichbar: `/`, `/kontakt/`, `/impressum/`, `/datenschutz/` (ein Aufruf ohne Schrägstrich am Ende,
-z. B. `/kontakt`, wird automatisch auf `/kontakt/` weitergeleitet).
+Die Unterseiten liegen jeweils als `index.html` in einem eigenen Ordner. Dadurch sind sie ohne `.html`-Endung erreichbar:
+`/`, `/kontakt/`, `/impressum/`, `/datenschutz/` (ohne Schrägstrich am Ende leitet GitHub Pages automatisch weiter).
 
 ## Website lokal ansehen
 
@@ -46,33 +50,31 @@ Alle Listen stehen zentral in **`site/assets/js/data.js`**:
 - **Termine**: `events` – `{ date: '2027-01-15', start: '20:00', end: '22:00' }`.
   Die 11 Termine für 2027 sind eingetragen; vergangene Termine werden automatisch ausgeblendet.
 - **Galerie**: `gallery` – `{ src, alt }` (Alt-Text nur für Screenreader, keine sichtbaren Bildunterschriften).
-  Aktuell: `live-pub.jpg`, `live-saxophon.jpg`, `live-buehne.jpg`. Das GIF (`live-jam.gif`) ist das große Hero-Bild oben
-  und steht fest in `index.html`; es ist in der Vollbildansicht das erste Bild.
+  Enthält `02-live-pub.jpg`, `03-live-saxophon.jpg` und `04-live-buehne.jpg`.
+  Das Hero-GIF `01-live-jam.gif` steht fest in `index.html` und ist in der Lightbox immer das erste Bild.
 
 Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt/index.html`.
 
 ## Design & Aufbau
 
-- **Minimalistisch in Schwarz-Weiß**: weißer Hintergrund, schwarze Systemschrift (Helvetica/Arial), feine graue Linien,
-  viel Weißraum, keine dekorativen Farben oder Fremdschriften.
+- **Minimalistisch in Schwarz-Weiß**: weißer Hintergrund, schwarze Systemschrift, feine graue Linien, viel Weißraum.
 - **Startseite**: Hero („Die Jam Session im Agnesviertel Köln“ + großes GIF), Termine 2027, Galerie mit Lightbox.
-  Die früheren Untertexte („Jazz, Blues & mehr · Live“ und der Einleitungssatz) sowie der frühere Kontakt- und Stücke-Block sind entfernt.
-- **Unterseiten**: `kontakt/`, `impressum/` und `datenschutz/` (ohne Stücke- und Bandmitglieder-Übersicht);
-  die früheren Seiten `termine.html`, `galerie.html` und `stuecke.html` gibt es nicht mehr.
-- **Mobile Navigation**: Auf schmalen Bildschirmen (bis 640 px) öffnet ein 3-Balken-Menü oben rechts den Link „Kontakt“ als Dropdown; am Desktop steht er normal in der Kopfzeile.
-- **Termine**: nur Datum, Wochentag und Uhrzeit (20–22 Uhr), „Eintritt frei“ als Hinweis – keine Location-Angaben pro Termin.
-- **Galerie & Lightbox**: die drei Fotos in einer Reihe, das GIF als Hero-Bild oben – alle vier Bilder lassen sich anklicken
-  und in der Vollbildansicht ansehen (GIF zuerst, dann die drei Fotos; Zähler „1 / 4“, keine Bildunterschriften).
-  Navigation per Pfeiltasten, ←/→-Buttons und auf dem Handy durch Wischen (links = nächstes, rechts = vorheriges Bild).
+- **Termine**: nur Datum, Wochentag und Uhrzeit (20–22 Uhr), Hinweis „Eintritt frei“.
+- **Galerie & Lightbox**: GIF und drei Fotos in einer Reihe. Alle vier Bilder öffnen sich in der Vollbildansicht
+  (GIF zuerst, dann die drei Fotos; Zähler „1 / 4“, keine Bildunterschriften). Navigation per Pfeiltasten, ←/→-Buttons
+  und auf dem Handy durch Wischen (links = nächstes, rechts = vorheriges Bild).
+- **Mobile Navigation**: bis 640 px öffnet ein 3-Balken-Menü oben rechts den Link „Kontakt“ als Dropdown.
 - **Bilder**: Die beiden 4000×3000-Fotos wurden fürs Web auf 2000 px Breite verkleinert; Originale bleiben in `media/`.
 
 ## Hinweise
 
-- **Kontaktdaten** (E-Mail, Telefon, Facebook-Name, Adresse) wurden vom Termin-Flyer übernommen. Der Facebook-Name ist auf der Kontaktseite mit der Facebook-Gruppe verlinkt.
-- **Adresse auf der Kontaktseite** ist antippbar und öffnet die Karten-App: auf iPhone/iPad Apple Maps, sonst Google Maps (Standardkarte).
+- **Veröffentlichung**: Jeder Push auf `main` deployt `site/` über `.github/workflows/pages.yml` zu GitHub Pages.
+  Die Domain `agnes-session.de` ist dort als Custom Domain eingerichtet; `emaulel.github.io/Jam-Session-Agnes-Klause/`
+  leitet darauf weiter.
+- **Adresse auf der Kontaktseite** ist antippbar und öffnet die Karten-App: auf iPhone/iPad Apple Maps, sonst Google Maps.
   Darüber steht der Hinweis, dass die Jam Session in der Agnes Klause stattfindet.
 - **E-Mail in der Datenschutzerklärung** (Verantwortliche Stelle): mail@franziskus-wendels.de.
-- **Impressum**: Verantwortlicher ist Franziskus Wendels, Melchiorstr. 31, 50670 Köln (von franziskus-wendels.de übernommen, Rechtsangaben auf § 5 DDG / § 18 Abs. 2 MStV aktualisiert); Haftungs- und Urheberrechtshinweis ergänzt. Die Datenschutzerklärung von franziskus-wendels.de wurde bewusst nicht übernommen (veraltet, u. a. Privacy Shield, und nicht auf diese Seite zugeschnitten).
+- **Impressum**: Verantwortlicher ist Franziskus Wendels, Melchiorstr. 31, 50670 Köln.
 - **Datenschutz**: Als Hosting-Anbieter ist GitHub Pages (GitHub, Inc., ein Unternehmen der Microsoft Corporation, USA) eingetragen.
-- **Keine Platzhalter mehr** bei Terminen/Galerie; Impressum/Datenschutz sind Entwürfe und sollten vor Veröffentlichung rechtlich geprüft werden.
-- **Veröffentlichen**: Der Ordner `site/` kann unverändert z. B. bei GitHub Pages, Netlify oder einem eigenen Webspace hochgeladen werden.
+- **Rechtliches**: Impressum und Datenschutz sind Entwürfe und sollten vor Veröffentlichung rechtlich geprüft werden.
+- `design/` und `media/` sind nur lokal vorhanden und nicht Teil des Repositories.

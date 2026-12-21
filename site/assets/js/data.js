@@ -20,19 +20,19 @@ window.SITE_DATA = {
     { date: '2027-12-17', start: '20:00', end: '22:00' }
   ],
 
-  /* Galerie auf der Startseite – das Hero-Bild (live-jam.gif) steht fest in index.html
+  /* Galerie auf der Startseite – das Hero-Bild (01-live-jam.gif) steht fest in index.html
      und ist in der Vollbildansicht das erste Bild, danach folgen diese drei Fotos. */
   gallery: [
     {
-      src: 'assets/img/live-pub.jpg',
+      src: 'assets/img/02-live-pub.jpg',
       alt: 'Die Band spielt vor vollem Publikum in der Agnes Klause'
     },
     {
-      src: 'assets/img/live-saxophon.jpg',
+      src: 'assets/img/03-live-saxophon.jpg',
       alt: 'Drei Musiker auf der Bühne: Kontrabass und zwei Saxofone vor einer roten Telefonzelle'
     },
     {
-      src: 'assets/img/live-buehne.jpg',
+      src: 'assets/img/04-live-buehne.jpg',
       alt: 'Sängerin am Mikrofon, Saxofonist und Keyboarder bei einem Live-Auftritt'
     }
   ]

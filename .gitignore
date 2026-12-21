@@ -1,15 +1,6 @@
-# Rohmaterial & Design-Export – bleiben erstmal nur lokal
+# Nur lokal – nicht Teil der Website
 /design/
 /media/
-
-# Abhängigkeiten & Builds
-node_modules/
-dist/
-build/
-
-# Umgebung & Secrets
-.env
-.env.*
 
 # Editor / OS
 .vscode/
@@ -17,7 +8,3 @@ build/
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Logs
-*.log
-npm-debug.log*
