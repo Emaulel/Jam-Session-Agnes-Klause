@@ -16,15 +16,19 @@ Kein Build-Tool, kein Framework – reines HTML, CSS und JavaScript.
 ```
 site/
 ├── index.html          Startseite: Hero mit GIF, Termine 2027, Galerie mit Lightbox
-├── kontakt.html        Kontakt (E-Mail, Telefon, Facebook, Adresse)
-├── impressum.html      Impressum
-├── datenschutz.html    Datenschutz (Hosting: GitHub Pages)
+├── kontakt/index.html      Kontakt (E-Mail, Telefon, Facebook, Adresse)
+├── impressum/index.html    Impressum
+├── datenschutz/index.html  Datenschutz (Hosting: GitHub Pages)
 └── assets/
     ├── css/style.css   gesamtes Stylesheet (minimal, schwarz-weiß)
     ├── js/data.js      ← Inhalte: Termine, Galerie
     ├── js/main.js      Rendering und Lightbox
     └── img/            optimierte Bilder + Favicon
 ```
+
+Die Unterseiten liegen jeweils als `index.html` in einem eigenen Ordner. Dadurch sind die Adressen auf GitHub Pages
+ohne `.html`-Endung erreichbar: `/`, `/kontakt/`, `/impressum/`, `/datenschutz/` (ein Aufruf ohne Schrägstrich am Ende,
+z. B. `/kontakt`, wird automatisch auf `/kontakt/` weitergeleitet).
 
 ## Website lokal ansehen
 
@@ -45,7 +49,7 @@ Alle Listen stehen zentral in **`site/assets/js/data.js`**:
   Aktuell: `live-pub.jpg`, `live-saxophon.jpg`, `live-buehne.jpg`. Das GIF (`live-jam.gif`) ist das große Hero-Bild oben
   und steht fest in `index.html`; es ist in der Vollbildansicht das erste Bild.
 
-Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt.html`.
+Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt/index.html`.
 
 ## Design & Aufbau
 
@@ -53,7 +57,7 @@ Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt
   viel Weißraum, keine dekorativen Farben oder Fremdschriften.
 - **Startseite**: Hero („Die Jam Session im Agnesviertel Köln“ + großes GIF), Termine 2027, Galerie mit Lightbox.
   Die früheren Untertexte („Jazz, Blues & mehr · Live“ und der Einleitungssatz) sowie der frühere Kontakt- und Stücke-Block sind entfernt.
-- **Unterseiten**: `kontakt.html`, `impressum.html` und `datenschutz.html` (ohne Stücke- und Bandmitglieder-Übersicht);
+- **Unterseiten**: `kontakt/`, `impressum/` und `datenschutz/` (ohne Stücke- und Bandmitglieder-Übersicht);
   die früheren Seiten `termine.html`, `galerie.html` und `stuecke.html` gibt es nicht mehr.
 - **Mobile Navigation**: Auf schmalen Bildschirmen (bis 640 px) öffnet ein 3-Balken-Menü oben rechts den Link „Kontakt“ als Dropdown; am Desktop steht er normal in der Kopfzeile.
 - **Termine**: nur Datum, Wochentag und Uhrzeit (20–22 Uhr), „Eintritt frei“ als Hinweis – keine Location-Angaben pro Termin.
