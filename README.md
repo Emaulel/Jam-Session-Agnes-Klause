@@ -24,11 +24,17 @@ site/
     ├── js/data.js              Inhalte: Termine und Galerie (nur auf der Startseite geladen)
     ├── js/main.js              Rendering, Lightbox, mobile Navigation, Kartenlink, Jahr
     └── img/
-        ├── 01-live-jam.gif     Hero-Bild, in der Lightbox Bild 1
-        ├── 02-live-pub.jpg     Galerie, Bild 2
-        ├── 03-live-saxophon.jpg Galerie, Bild 3
-        ├── 04-live-buehne.jpg  Galerie, Bild 4
-        └── favicon.svg         Favicon
+        ├── 01-live-jam.gif             Hero-Bild, in der Lightbox Bild 1
+        ├── 02-live-pub.jpg             Galerie, Bild 2
+        ├── 03-live-saxophon.jpg        Galerie, Bild 3
+        ├── 04-live-buehne.jpg          Galerie, Bild 4
+        ├── 05-live-session.jpg         Galerie, Bild 5
+        ├── 06-live-saxophon-publikum.jpg Galerie, Bild 6
+        ├── 07-live-session.gif         Galerie, Bild 7
+        ├── 08-live-band.jpg            Galerie, Bild 8
+        ├── 09-live-ensemble.jpg        Galerie, Bild 9
+        ├── 10-live-saxophon-kontrabass.jpg Galerie, Bild 10
+        └── favicon.svg                 Favicon
 ```
 
 Die Unterseiten liegen jeweils als `index.html` in einem eigenen Ordner. Dadurch sind sie ohne `.html`-Endung erreichbar:
@@ -50,7 +56,7 @@ Alle Listen stehen zentral in **`site/assets/js/data.js`**:
 - **Termine**: `events` – `{ date: '2027-01-15', start: '20:00', end: '22:00' }`.
   Die 11 Termine für 2027 sind eingetragen; vergangene Termine werden automatisch ausgeblendet.
 - **Galerie**: `gallery` – `{ src, alt }` (Alt-Text nur für Screenreader, keine sichtbaren Bildunterschriften).
-  Enthält `02-live-pub.jpg`, `03-live-saxophon.jpg` und `04-live-buehne.jpg`.
+  Enthält die neun Bilder `02-live-pub.jpg` bis `10-live-saxophon-kontrabass.jpg` in nummerierter Reihenfolge.
   Das Hero-GIF `01-live-jam.gif` steht fest in `index.html` und ist in der Lightbox immer das erste Bild.
 
 Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt/index.html`.
@@ -60,11 +66,12 @@ Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt
 - **Minimalistisch in Schwarz-Weiß**: weißer Hintergrund, schwarze Systemschrift, feine graue Linien, viel Weißraum.
 - **Startseite**: Hero („Die Jam Session im Agnesviertel Köln“ + großes GIF), Termine 2027, Galerie mit Lightbox.
 - **Termine**: nur Datum, Wochentag und Uhrzeit (20–22 Uhr), Hinweis „Eintritt frei“.
-- **Galerie & Lightbox**: GIF und drei Fotos in einer Reihe. Alle vier Bilder öffnen sich in der Vollbildansicht
-  (GIF zuerst, dann die drei Fotos; Zähler „1 / 4“, keine Bildunterschriften). Navigation per Pfeiltasten, ←/→-Buttons
-  und auf dem Handy durch Wischen (links = nächstes, rechts = vorheriges Bild).
+- **Galerie & Lightbox**: das Hero-GIF und neun weitere Bilder in einem Raster mit drei Spalten (mobil eine Spalte).
+  Alle zehn Bilder öffnen sich in der Vollbildansicht (GIF zuerst, dann die Galerie-Bilder in Nummernreihenfolge;
+  Zähler „1 / 10“, keine Bildunterschriften). Navigation per Pfeiltasten, ←/→-Buttons und auf dem Handy durch Wischen
+  (links = nächstes, rechts = vorheriges Bild).
 - **Mobile Navigation**: bis 640 px öffnet ein 3-Balken-Menü oben rechts den Link „Kontakt“ als Dropdown.
-- **Bilder**: Die beiden 4000×3000-Fotos wurden fürs Web auf 2000 px Breite verkleinert; Originale bleiben in `media/`.
+- **Bilder**: Alle Fotos wurden fürs Web auf maximal 2000 px Breite verkleinert und komprimiert; Originale bleiben in `media/`.
 
 ## Hinweise
 

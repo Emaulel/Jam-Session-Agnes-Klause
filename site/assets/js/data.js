@@ -21,7 +21,7 @@ window.SITE_DATA = {
   ],
 
   /* Galerie auf der Startseite – das Hero-Bild (01-live-jam.gif) steht fest in index.html
-     und ist in der Vollbildansicht das erste Bild, danach folgen diese drei Fotos. */
+     und ist in der Vollbildansicht das erste Bild, danach folgen diese neun Galerie-Bilder. */
   gallery: [
     {
       src: 'assets/img/02-live-pub.jpg',
@@ -36,27 +36,27 @@ window.SITE_DATA = {
       alt: 'Sängerin am Mikrofon, Saxofonist und Keyboarder bei einem Live-Auftritt'
     },
     {
-      src: 'assets/img/20220930_213548_resized.jpg',
+      src: 'assets/img/05-live-session.jpg',
       alt: 'Musiker bei einer Live-Jam-Session in der Agnes Klause'
     },
     {
-      src: 'assets/img/20221028_214159.jpg',
+      src: 'assets/img/06-live-saxophon-publikum.jpg',
       alt: 'Saxofonist spielt vor Publikum in der Agnes Klause'
     },
     {
-      src: 'assets/img/GIF_20260228_133518_643.gif',
+      src: 'assets/img/07-live-session.gif',
       alt: 'Jam-Session-Musiker bei einem Live-Auftritt'
     },
     {
-      src: 'assets/img/20260513_220419.jpg',
+      src: 'assets/img/08-live-band.jpg',
       alt: 'Band mit Sängerin, Schlagzeuger und Keyboarder bei einem Live-Auftritt'
     },
     {
-      src: 'assets/img/20260612_220956.jpg',
+      src: 'assets/img/09-live-ensemble.jpg',
       alt: 'Sängerin mit Musikerinnen und Musikern bei der Jam Session'
     },
     {
-      src: 'assets/img/20260918_210653.jpg',
+      src: 'assets/img/10-live-saxophon-kontrabass.jpg',
       alt: 'Saxofonist und Kontrabassist spielen vor Publikum'
     }
   ]
