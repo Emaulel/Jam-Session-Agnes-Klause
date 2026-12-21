@@ -1,6 +1,6 @@
 /* ==========================================================================
    Jam Session Agnes Klause – Seitenlogik
-   Rendert Termine, Stücke, Band und Galerie aus assets/js/data.js.
+   Rendert Termine und Galerie aus assets/js/data.js.
    ========================================================================== */
 
 (function () {
@@ -65,48 +65,6 @@
           );
         }).join('')
       : '<li class="event-empty">Aktuell sind keine Termine eingetragen.</li>';
-  }
-
-  /* ---------- Stücke ---------- */
-
-  var pieceList = el('piece-list');
-  if (pieceList) {
-    var pieces = data.pieces || [];
-    pieceList.innerHTML = pieces.length
-      ? pieces.map(function (piece) {
-          var link = piece.youtube
-            ? '<a class="piece-link" href="' + esc(piece.youtube) + '" target="_blank" rel="noopener noreferrer" ' +
-              'aria-label="' + esc(piece.title) + ' auf YouTube ansehen (öffnet in neuem Tab)">YouTube ↗</a>'
-            : '';
-
-          return (
-            '<li class="piece-row">' +
-              '<div class="piece-main">' +
-                '<span class="piece-title">' + esc(piece.title) + '</span>' +
-                (piece.meta ? '<span class="piece-meta">' + esc(piece.meta) + '</span>' : '') +
-              '</div>' +
-              link +
-            '</li>'
-          );
-        }).join('')
-      : '<li class="piece-empty muted">Noch keine Stücke eingetragen.</li>';
-  }
-
-  /* ---------- Band ---------- */
-
-  var bandList = el('band-list');
-  if (bandList) {
-    var band = data.band || [];
-    bandList.innerHTML = band.length
-      ? band.map(function (member) {
-          return (
-            '<li class="band-row">' +
-              '<span class="band-name">' + esc(member.name) + '</span>' +
-              (member.instrument ? '<span class="band-instrument">' + esc(member.instrument) + '</span>' : '') +
-            '</li>'
-          );
-        }).join('')
-      : '<li class="band-row muted">Noch keine Bandmitglieder eingetragen.</li>';
   }
 
   /* ---------- Galerie & Lightbox ---------- */

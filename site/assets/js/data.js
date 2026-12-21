@@ -1,6 +1,6 @@
 /* ==========================================================================
    Inhalte der Website – hier bearbeiten.
-   Termine, Stücke, Band und Galerie werden aus dieser Datei geladen.
+   Termine und Galerie werden aus dieser Datei geladen.
    ========================================================================== */
 
 window.SITE_DATA = {
@@ -18,21 +18,6 @@ window.SITE_DATA = {
     { date: '2027-10-15', start: '20:00', end: '22:00' },
     { date: '2027-11-19', start: '20:00', end: '22:00' },
     { date: '2027-12-17', start: '20:00', end: '22:00' }
-  ],
-
-  /* Aktuelle Stücke – keine Audiodateien, nur Titel + optionaler YouTube-Link.
-     Beispiel: { title: 'Blue Monk', meta: 'Thelonious Monk · Blues', youtube: 'https://www.youtube.com/watch?v=...' } */
-  pieces: [
-    { title: '[Titel des Stücks]', meta: '[Komponist:in] · [Stil]', youtube: '' },
-    { title: '[Titel des Stücks]', meta: '[Komponist:in] · [Stil]', youtube: '' },
-    { title: '[Titel des Stücks]', meta: '[Komponist:in] · [Stil]', youtube: '' },
-    { title: '[Titel des Stücks]', meta: '[Komponist:in] · [Stil]', youtube: '' }
-  ],
-
-  /* Bandmitglieder (Kontaktseite) */
-  band: [
-    { name: 'Peter Dilling', instrument: 'Kontrabass' },
-    { name: 'Franziskus Wendels', instrument: 'Altsaxophon, Gesang' }
   ],
 
   /* Galerie auf der Startseite – das Hero-Bild (live-jam.gif) steht fest in index.html
