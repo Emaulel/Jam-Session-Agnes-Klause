@@ -1,119 +1,82 @@
 /* ==========================================================================
    Jam Session Agnes Klause – Seitenlogik
-   Rendert Termine und Galerie aus assets/js/data.js.
+   Termine und Galerie stehen statisch in index.html.
+   Hier: Lightbox, mobile Navigation, Kartenlink und Jahr.
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  var data = window.SITE_DATA || {};
-  var WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-
   function el(id) {
     return document.getElementById(id);
-  }
-
-  function esc(value) {
-    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-
-  function parseDate(iso) {
-    var parts = String(iso || '').split('-');
-    if (parts.length !== 3) return new Date(NaN);
-    return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-  }
-
-  function pad2(number) {
-    return String(number).padStart(2, '0');
-  }
-
-  function shortHour(time) {
-    return time ? String(time).replace(':00', '') : '';
-  }
-
-  /* ---------- Termine ---------- */
-
-  var eventList = el('event-list');
-  if (eventList) {
-    var today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    var events = (data.events || [])
-      .filter(function (ev) {
-        var date = parseDate(ev.date);
-        return !isNaN(date) && date >= today;
-      })
-      .sort(function (a, b) {
-        return parseDate(a.date) - parseDate(b.date);
-      });
-
-    eventList.innerHTML = events.length
-      ? events.map(function (ev) {
-          var date = parseDate(ev.date);
-          var clock = ev.start ? shortHour(ev.start) + (ev.end ? '–' + shortHour(ev.end) : '') + ' Uhr' : '';
-
-          return (
-            '<li class="event-row">' +
-              '<time class="event-date" datetime="' + esc(ev.date) + '">' +
-                pad2(date.getDate()) + '.' + pad2(date.getMonth() + 1) + '.' + date.getFullYear() +
-              '</time>' +
-              '<span class="event-day">' + WEEKDAYS[date.getDay()] + '</span>' +
-              '<span class="event-time">' + esc(clock) + '</span>' +
-            '</li>'
-          );
-        }).join('')
-      : '<li class="event-empty">Aktuell sind keine Termine eingetragen.</li>';
   }
 
   /* ---------- Galerie & Lightbox ---------- */
 
   var galleryGrid = el('gallery-grid');
-  if (galleryGrid) {
-    var galleryItems = data.gallery || [];
+  var dialog = el('lightbox');
 
-    galleryGrid.innerHTML = galleryItems.length
-      ? galleryItems.map(function (item, i) {
-          return (
-            '<figure class="gallery-item">' +
-              '<button class="gallery-open" type="button" data-index="' + i + '" ' +
-                'aria-label="Bild vergrößern: ' + esc(item.alt || '') + '">' +
-                '<img src="' + esc(item.src) + '" alt="' + esc(item.alt || '') + '"' +
-                  (i > 0 ? ' loading="lazy"' : '') + ' decoding="async">' +
-              '</button>' +
-            '</figure>'
-          );
-        }).join('')
-      : '<p class="muted">Noch keine Bilder vorhanden.</p>';
-
-    /* Das Hero-Bild (GIF) ist das erste Bild in der Vollbildansicht, danach folgen die Galerie-Bilder */
+  if (galleryGrid && dialog && typeof dialog.showModal === 'function') {
     var heroTrigger = document.querySelector('.hero-open');
-    var heroImg = heroTrigger ? heroTrigger.querySelector('img') : null;
-    var lightboxItems = galleryItems.slice();
+    var galleryTriggers = Array.prototype.slice.call(galleryGrid.querySelectorAll('.gallery-open'));
+    var lightboxImg = el('lightbox-img');
+    var lightboxVideo = el('lightbox-video');
+    var lightboxCounter = el('lightbox-counter');
+    var currentIndex = 0;
+    var lightboxItems = [];
 
-    if (heroImg) {
-      lightboxItems.unshift({ src: heroImg.getAttribute('src'), alt: heroImg.getAttribute('alt') || '' });
-    }
+    var addItem = function (trigger) {
+      var media = trigger.querySelector('img, video');
+      lightboxItems.push({
+        src: trigger.getAttribute('data-full') || (media && media.getAttribute('src')) || '',
+        alt: trigger.getAttribute('data-alt') || (media && media.getAttribute('alt')) || '',
+        type: trigger.getAttribute('data-type') || 'image',
+        poster: trigger.getAttribute('data-poster') || ''
+      });
+    };
 
-    var dialog = el('lightbox');
-    if (dialog && lightboxItems.length && typeof dialog.showModal === 'function') {
-      var lightboxImg = el('lightbox-img');
-      var lightboxCounter = el('lightbox-counter');
-      var currentIndex = 0;
+    if (heroTrigger) addItem(heroTrigger);
+    galleryTriggers.forEach(addItem);
 
-      var showImage = function (index) {
+    if (lightboxItems.length) {
+      var showMedia = function (index) {
         currentIndex = (index + lightboxItems.length) % lightboxItems.length;
         var item = lightboxItems[currentIndex];
-        lightboxImg.src = item.src;
-        lightboxImg.alt = item.alt || '';
+        var isVideo = item.type === 'video';
+
+        if (isVideo) {
+          lightboxImg.hidden = true;
+          lightboxImg.removeAttribute('src');
+          lightboxImg.alt = '';
+
+          lightboxVideo.hidden = false;
+          lightboxVideo.src = item.src;
+          lightboxVideo.poster = item.poster;
+          lightboxVideo.setAttribute('aria-label', item.alt || '');
+          lightboxVideo.load();
+
+          var playPromise = lightboxVideo.play();
+          if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(function () {});
+          }
+        } else {
+          lightboxVideo.pause();
+          lightboxVideo.hidden = true;
+          lightboxVideo.removeAttribute('src');
+          lightboxVideo.load();
+
+          lightboxImg.hidden = false;
+          lightboxImg.src = item.src;
+          lightboxImg.alt = item.alt || '';
+        }
+
         lightboxCounter.textContent = (currentIndex + 1) + ' / ' + lightboxItems.length;
       };
 
       var openLightbox = function (index) {
-        showImage(index);
         dialog.showModal();
         document.documentElement.classList.add('no-scroll');
+        showMedia(index);
       };
 
       var closeLightbox = function () {
@@ -126,14 +89,14 @@
 
       galleryGrid.addEventListener('click', function (event) {
         var trigger = event.target.closest('.gallery-open');
-        if (trigger) {
-          openLightbox((Number(trigger.getAttribute('data-index')) || 0) + (heroImg ? 1 : 0));
-        }
+        if (!trigger) return;
+        var index = galleryTriggers.indexOf(trigger);
+        if (index !== -1) openLightbox(index + (heroTrigger ? 1 : 0));
       });
 
       el('lightbox-close').addEventListener('click', closeLightbox);
-      el('lightbox-prev').addEventListener('click', function () { showImage(currentIndex - 1); });
-      el('lightbox-next').addEventListener('click', function () { showImage(currentIndex + 1); });
+      el('lightbox-prev').addEventListener('click', function () { showMedia(currentIndex - 1); });
+      el('lightbox-next').addEventListener('click', function () { showMedia(currentIndex + 1); });
 
       /* Wischen auf dem Handy: nach links = nächstes Bild, nach rechts = vorheriges */
       var touchStartX = 0;
@@ -151,10 +114,10 @@
       dialog.addEventListener('keydown', function (event) {
         if (event.key === 'ArrowLeft') {
           event.preventDefault();
-          showImage(currentIndex - 1);
+          showMedia(currentIndex - 1);
         } else if (event.key === 'ArrowRight') {
           event.preventDefault();
-          showImage(currentIndex + 1);
+          showMedia(currentIndex + 1);
         }
       });
 
@@ -177,7 +140,7 @@
         var deltaY = touch.clientY - touchStartY;
         if (Math.abs(deltaX) < 40 || Math.abs(deltaX) < Math.abs(deltaY) * 1.2) return;
         lastSwipeAt = Date.now();
-        showImage(currentIndex + (deltaX < 0 ? 1 : -1));
+        showMedia(currentIndex + (deltaX < 0 ? 1 : -1));
       }, { passive: true });
 
       dialog.addEventListener('touchcancel', function () {
@@ -186,7 +149,40 @@
 
       dialog.addEventListener('close', function () {
         document.documentElement.classList.remove('no-scroll');
+        if (lightboxVideo) lightboxVideo.pause();
       });
+    }
+  }
+
+  /* ---------- Galerie-Video erst bei Annäherung laden und abspielen ---------- */
+
+  var lazyVideos = Array.prototype.slice.call(document.querySelectorAll('video[data-lazy-video]'));
+
+  if (lazyVideos.length) {
+    var startVideo = function (video) {
+      if (video.dataset.started === 'true') return;
+      video.dataset.started = 'true';
+      video.preload = 'auto';
+      video.load();
+      var playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(function () {});
+      }
+    };
+
+    if ('IntersectionObserver' in window) {
+      var videoObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            videoObserver.unobserve(entry.target);
+            startVideo(entry.target);
+          }
+        });
+      }, { rootMargin: '200px 0px' });
+
+      lazyVideos.forEach(function (video) { videoObserver.observe(video); });
+    } else {
+      lazyVideos.forEach(startVideo);
     }
   }
 

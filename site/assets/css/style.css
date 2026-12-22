@@ -44,6 +44,10 @@ img {
   height: auto;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -136,7 +140,7 @@ button {
 }
 
 .nav a[aria-current='page'] {
-  color: #777;
+  color: #6f6f6f;
 }
 
 .nav-toggle {
@@ -190,6 +194,7 @@ button {
 }
 
 .hero-img {
+  display: block;
   width: 100%;
   height: auto;
   transition: opacity 0.2s ease;
@@ -222,11 +227,11 @@ button {
 
 .aside {
   font-size: 15px;
-  color: #777;
+  color: #6f6f6f;
 }
 
 .muted {
-  color: #777;
+  color: #6f6f6f;
 }
 
 /* ---------- Termine ---------- */
@@ -256,7 +261,7 @@ button {
 }
 
 .event-time {
-  color: #777;
+  color: #6f6f6f;
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
@@ -264,7 +269,7 @@ button {
 
 .event-empty {
   padding: 14px 0;
-  color: #777;
+  color: #6f6f6f;
 }
 
 /* ---------- Galerie ---------- */
@@ -289,14 +294,18 @@ button {
   cursor: zoom-in;
 }
 
-.gallery-open img {
+.gallery-open img,
+.gallery-open video {
+  display: block;
   width: 100%;
+  height: auto;
   aspect-ratio: 4 / 3;
   object-fit: cover;
   transition: opacity 0.2s ease;
 }
 
-.gallery-open:hover img {
+.gallery-open:hover img,
+.gallery-open:hover video {
   opacity: 0.88;
 }
 
@@ -347,7 +356,8 @@ button {
   max-height: 100%;
 }
 
-.lightbox-img {
+.lightbox-img,
+.lightbox-video {
   width: auto;
   height: auto;
   max-width: 100%;
@@ -363,7 +373,7 @@ button {
   gap: 4px 14px;
   font-size: 14px;
   line-height: 1.4;
-  color: #777;
+  color: #6f6f6f;
   text-align: center;
 }
 
@@ -392,7 +402,7 @@ button {
 
 .lightbox-close:hover,
 .lightbox-nav:hover {
-  color: #777;
+  color: #6f6f6f;
 }
 
 .lightbox-close {
@@ -426,7 +436,7 @@ button {
   padding-bottom: 28px;
   border-top: 1px solid #e6e6e6;
   font-size: 14px;
-  color: #777;
+  color: #6f6f6f;
 }
 
 .footer-nav {
@@ -475,7 +485,7 @@ button {
 
 .info-label {
   font-size: 15px;
-  color: #777;
+  color: #6f6f6f;
 }
 
 .info-value {
@@ -497,7 +507,7 @@ button {
 
 .info-note {
   font-size: 15px;
-  color: #777;
+  color: #6f6f6f;
 }
 
 /* ---------- Textseiten (Impressum, Datenschutz) ---------- */

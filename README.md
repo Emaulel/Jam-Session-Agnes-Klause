@@ -15,7 +15,7 @@ Veröffentlicht über GitHub Pages unter <https://agnes-session.de/>.
 
 ```
 site/
-├── index.html                  Startseite: Hero mit GIF, Termine 2027, Galerie mit Lightbox
+├── index.html                  Startseite: Hero-Video, Termine 2027, Galerie mit Lightbox
 ├── kontakt/index.html          Kontakt (E-Mail, Telefon, Facebook, Adresse)
 ├── impressum/index.html        Impressum
 ├── datenschutz/index.html      Datenschutz (Hosting: GitHub Pages)
@@ -23,19 +23,24 @@ site/
 ├── apple-touch-icon.png        Icon für iOS-Homescreen (180 px)
 └── assets/
     ├── css/style.css           gesamtes Stylesheet (minimal, schwarz-weiß)
-    ├── js/data.js              Inhalte: Termine und Galerie (nur auf der Startseite geladen)
-    ├── js/main.js              Rendering, Lightbox, mobile Navigation, Kartenlink, Jahr
+    ├── js/main.js              Lightbox, mobile Navigation, Kartenlink, Jahr
+    ├── video/
+    │   ├── 01-live-jam.webm        Hero-Video, in der Lightbox Medium 1
+    │   ├── 01-live-jam.mp4         Hero-Video (Fallback)
+    │   ├── 01-live-jam-poster.webp
+    │   ├── 07-live-session.webm    Galerie, Medium 7
+    │   ├── 07-live-session.mp4     Galerie, Medium 7 (Fallback)
+    │   └── 07-live-session-poster.webp
     └── img/
-        ├── 01-live-jam.gif             Hero-Bild, in der Lightbox Bild 1
         ├── 02-live-pub.jpg             Galerie, Bild 2
         ├── 03-live-saxophon.jpg        Galerie, Bild 3
         ├── 04-live-buehne.jpg          Galerie, Bild 4
         ├── 05-live-session.jpg         Galerie, Bild 5
         ├── 06-live-saxophon-publikum.jpg Galerie, Bild 6
-        ├── 07-live-session.gif         Galerie, Bild 7
         ├── 08-live-band.jpg            Galerie, Bild 8
         ├── 09-live-ensemble.jpg        Galerie, Bild 9
         ├── 10-live-saxophon-kontrabass.jpg Galerie, Bild 10
+        ├── responsive/                 AVIF- und WebP-Varianten der Galeriebilder
         ├── favicon.svg                 Favicon (Vektor, moderner Browser-Fallback)
         └── favicon-192.png             Favicon (PNG, 192 px)
 ```
@@ -54,27 +59,33 @@ Danach öffnen: <http://localhost:8000/>
 
 ## Inhalte pflegen
 
-Alle Listen stehen zentral in **`site/assets/js/data.js`**:
+Termine und Galerie stehen direkt in **`site/index.html`** und werden statisch ausgeliefert,
+damit die Seite ohne Layoutverschiebung lädt:
 
-- **Termine**: `events` – `{ date: '2027-01-15', start: '20:00', end: '22:00' }`.
-  Die 11 Termine für 2027 sind eingetragen; vergangene Termine werden automatisch ausgeblendet.
-- **Galerie**: `gallery` – `{ src, alt }` (Alt-Text nur für Screenreader, keine sichtbaren Bildunterschriften).
-  Enthält die neun Bilder `02-live-pub.jpg` bis `10-live-saxophon-kontrabass.jpg` in nummerierter Reihenfolge.
-  Das Hero-GIF `01-live-jam.gif` steht fest in `index.html` und ist in der Lightbox immer das erste Bild.
+- **Termine**: `<ol id="event-list">` enthält die 11 Termine für 2027 als `<li class="event-row">`.
+  Vergangene Termine werden nicht automatisch ausgeblendet und müssen bei Bedarf entfernt werden.
+- **Galerie**: `<div id="gallery-grid">` enthält die neun Galerie-Medien in Reihenfolge.
+  Bilder stehen als `<picture>` mit AVIF-/WebP-Varianten aus `assets/img/responsive/` und dem
+  Original-JPG als Fallback und für die Lightbox. Das siebte Medium ist ein `<video>`.
+- **Hero & Lightbox**: Das Hero-Video `assets/video/01-live-jam` steht oben in `index.html` und ist in
+  der Lightbox immer Medium 1. Die Lightbox liest die Pfade aus den `data-*`-Attributen der Buttons.
 
 Kontaktdaten (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt/index.html`.
 
 ## Design & Aufbau
 
 - **Minimalistisch in Schwarz-Weiß**: weißer Hintergrund, schwarze Systemschrift, feine graue Linien, viel Weißraum.
-- **Startseite**: Hero („Die Jam Session im Agnesviertel Köln“ + großes GIF), Termine 2027, Galerie mit Lightbox.
+- **Startseite**: Hero („Die Jam Session im Agnesviertel Köln“ + großes Video), Termine 2027, Galerie mit Lightbox.
 - **Termine**: nur Datum, Wochentag und Uhrzeit (20–22 Uhr), Hinweis „Eintritt frei“.
-- **Galerie & Lightbox**: das Hero-GIF und neun weitere Bilder in einem Raster mit drei Spalten (mobil eine Spalte).
-  Alle zehn Bilder öffnen sich in der Vollbildansicht (GIF zuerst, dann die Galerie-Bilder in Nummernreihenfolge;
+- **Galerie & Lightbox**: das Hero-Video und neun weitere Medien in einem Raster mit drei Spalten (mobil eine Spalte).
+  Alle zehn Medien öffnen sich in der Vollbildansicht (Hero-Video zuerst, dann die Galerie in Nummernreihenfolge;
   Zähler „1 / 10“, keine Bildunterschriften). Navigation per Pfeiltasten, ←/→-Buttons und auf dem Handy durch Wischen
-  (links = nächstes, rechts = vorheriges Bild).
+  (links = nächstes, rechts = vorheriges Medium).
 - **Mobile Navigation**: bis 640 px öffnet ein 3-Balken-Menü oben rechts den Link „Kontakt“ als Dropdown.
-- **Bilder**: Alle Fotos wurden fürs Web auf maximal 2000 px Breite verkleinert und komprimiert; Originale bleiben in `media/`.
+- **Bilder & Videos**: Fotos liegen als maximal 2000 px breite JPGs vor und werden zusätzlich als responsive
+  AVIF-/WebP-Varianten (480–1600 px) ausgeliefert. Die ursprünglichen GIF-Animationen wurden durch
+  WebM-/MP4-Videos mit Posterbild ersetzt; die Original-GIFs liegen in `media/`. Das Galerie-Video lädt
+  und spielt erst, wenn es in Sichtweite kommt.
 
 ## Hinweise
 
