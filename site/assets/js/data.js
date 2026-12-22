@@ -33,7 +33,7 @@ window.SITE_DATA = {
     },
     {
       src: 'assets/img/04-live-buehne.jpg',
-      alt: 'Sängerin am Mikrofon, Saxofonist und Keyboarder bei einem Live-Auftritt'
+      alt: 'Band mit Sängerin, Baritonsaxofon, Gitarre, Schlagzeug und Keyboard bei einem Live-Auftritt'
     },
     {
       src: 'assets/img/05-live-session.jpg',
