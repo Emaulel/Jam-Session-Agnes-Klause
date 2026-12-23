@@ -319,6 +319,7 @@ button {
   width: 100vw;
   max-width: none;
   height: 100vh;
+  height: 100dvh;
   max-height: none;
   margin: 0;
   padding: 0;
@@ -362,6 +363,7 @@ button {
   height: auto;
   max-width: 100%;
   max-height: calc(100vh - 190px);
+  max-height: calc(100dvh - 190px);
   object-fit: contain;
   background: #f2f2f2;
 }
@@ -403,6 +405,12 @@ button {
 .lightbox-close:hover,
 .lightbox-nav:hover {
   color: #6f6f6f;
+}
+
+.lightbox-nav svg {
+  display: block;
+  width: 24px;
+  height: 24px;
 }
 
 .lightbox-close {
@@ -575,21 +583,24 @@ button {
   }
 
   .lightbox-inner {
-    padding: 64px 12px 84px;
+    padding: 64px 12px calc(84px + env(safe-area-inset-bottom, 0px));
   }
 
   .lightbox-figure {
     max-width: calc(100vw - 24px);
   }
 
-  .lightbox-img {
+  .lightbox-img,
+  .lightbox-video {
     max-height: calc(100vh - 250px);
+    max-height: calc(100dvh - 250px - env(safe-area-inset-bottom, 0px));
   }
 
   .lightbox-prev,
   .lightbox-next {
     top: auto;
     bottom: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     transform: none;
   }
 
