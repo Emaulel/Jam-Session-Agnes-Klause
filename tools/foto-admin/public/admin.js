@@ -88,10 +88,7 @@
     els.pickFilesBtn.disabled = state.busy || !loaded;
     els.addEventBtn.disabled = state.busy || !loaded;
     if (!loaded) return;
-    if (state.dirty && state.ahead > 0) {
-      els.statusBadge.textContent = 'Lokal geändert – noch nicht veröffentlicht';
-      els.statusBadge.classList.add('is-dirty');
-    } else if (state.dirty) {
+    if (state.dirty) {
       els.statusBadge.textContent = 'Lokal geändert – noch nicht veröffentlicht';
       els.statusBadge.classList.add('is-dirty');
     } else if (state.ahead > 0) {
@@ -280,17 +277,16 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ events: snapshot })
       }).then(function (data) {
-        if (version === eventsVersion) {
-          if (Array.isArray(data.events)) state.events = data.events;
-          renderControls();
-          setStatus(message || 'Termine gespeichert. Noch nicht veröffentlicht.');
-        }
+        if (version !== eventsVersion) return;
+        if (Array.isArray(data.events)) state.events = data.events;
         state.hero = data.hero || state.hero;
         state.gallery = data.gallery || state.gallery;
         state.dirty = Boolean(data.dirty);
         state.ahead = Number(data.ahead) || 0;
         renderControls();
+        setStatus(message || 'Termine gespeichert. Noch nicht veröffentlicht.');
       }).catch(function (error) {
+        if (version !== eventsVersion) return;
         setStatus(error.message || 'Termine konnten nicht gespeichert werden.', true);
         return loadState(false);
       });
