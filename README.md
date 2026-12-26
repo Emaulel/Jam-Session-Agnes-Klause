@@ -76,12 +76,27 @@ Voraussetzung ist eine aktuelle Node.js-Version. Der lokale Server ist nur auf `
 
 - **Hero:** Vorschau ansehen und mit „Hero ersetzen“ ein neues Bild oder GIF hochladen. Der Hero kann
   nicht gelöscht werden.
+- **Termine:** Zeilen mit „+ Termin hinzufügen“ anlegen und mit „Löschen“ entfernen. Datum (Datumsauswahl),
+  Wochentag und Uhrzeit lassen sich in jeder Zeile direkt bearbeiten; die Eingaben werden automatisch gespeichert.
+  Bei einer Datumsänderung wird der Wochentag automatisch passend gesetzt und kann danach weiter angepasst werden.
+  Neue Zeilen starten mit dem nächsten Freitag und „20–22 Uhr“.
 - **Galerie:** Bilder/GIFs per Drag & Drop oder „Dateien auswählen“ hinzufügen (mehrere Dateien möglich).
   Reihenfolge per Ziehen am Griff oder mit den Pfeiltasten ändern. Einzelne Medien ersetzen oder löschen.
+- **Alle Änderungen verwerfen:** setzt alle noch nicht veröffentlichten Änderungen an Hero, Terminen und
+  Galerie auf den zuletzt committeten Stand zurück (inklusive neu hochgeladener Dateien). Bereits
+  veröffentlichte/committete Änderungen bleiben in der Git-Historie erhalten. Der Button ist deaktiviert,
+  solange keine ungespeicherten Änderungen vorliegen.
 - **Vorschau öffnen:** öffnet die aktuell gespeicherte Startseite im Browser.
-- **Veröffentlichen:** committet die Änderungen, gleicht den Stand per `git pull --rebase` mit GitHub ab
-  und pusht anschließend. Der bestehende GitHub-Pages-Workflow deployt die Seite danach automatisch.
-  Ohne Änderungen wird nichts committet. Bei einem Git-Konflikt zeigt die Oberfläche die Git-Ausgabe an.
+- **Veröffentlichen:** prüft zunächst die GitHub-Anmeldung, committet die Änderungen, gleicht den Stand per
+  `git pull --rebase` mit GitHub ab und pusht anschließend. Der bestehende GitHub-Pages-Workflow deployt die
+  Seite danach automatisch. Ohne Änderungen wird nichts committet.
+  - Fehlt die GitHub-Anmeldung oder sind keine Zugangsdaten hinterlegt, wird **nichts committet** und eine
+    Meldung mit Anleitung angezeigt (z. B. `git push origin main` für die Anmeldung ausführen, `gh auth login`
+    nutzen oder SSH/Remote-URL prüfen). Die Änderungen bleiben lokal erhalten; nach dem Login einfach erneut
+    auf „Veröffentlichen“ klicken.
+  - Auch fehlende Git-Benutzerdaten (`user.name`/`user.email`) oder Netzwerkprobleme werden mit konkreten
+    Lösungshinweisen gemeldet.
+  - Bei einem Git-Konflikt zeigt die Oberfläche die Git-Ausgabe an.
 - Der Status oben zeigt an, ob es lokale, noch nicht veröffentlichte Änderungen gibt.
 
 Unterstützte Uploads: **JPG, PNG, WebP, AVIF und GIF** (max. 150 MB pro Datei).
@@ -105,13 +120,18 @@ Beim Hochladen wird jedes Medium sofort für die Website aufbereitet:
 
 ### Aufbau der Verwaltung
 
-- `tools/foto-admin/content.json` – Manifest mit Hero und Galerie in Anzeige-Reihenfolge (IDs, Typ, Maße, Alt-Texte).
-- `tools/foto-admin/lib/generate.mjs` – erzeugt die Hero- und Galerie-Bereiche in `site/index.html`.
-  Die Bereiche sind durch Kommentare (`HERO:START`, `GALLERY:START`, `HERO-PRELOAD:START`) markiert;
-  diese Bereiche bitte nicht von Hand bearbeiten. Manuell neu erzeugen:
+- `tools/foto-admin/content.json` – Manifest mit Hero, Terminen und Galerie in Anzeige-Reihenfolge
+  (IDs, Typ, Maße, Alt-Texte, Termine mit Datum/Wochentag/Uhrzeit).
+- `tools/foto-admin/lib/events.mjs` – Validierung und Formatierung der Termine.
+- `tools/foto-admin/lib/generate.mjs` – erzeugt die Hero-, Termin- und Galerie-Bereiche in `site/index.html`.
+  Die Bereiche sind durch Kommentare (`HERO:START`, `EVENTS:START`, `GALLERY:START`, `HERO-PRELOAD:START`)
+  markiert; diese Bereiche bitte nicht von Hand bearbeiten. Manuell neu erzeugen:
   `node tools/foto-admin/lib/generate.mjs`
 - `tools/foto-admin/lib/process.mjs` – Bild-/GIF-Verarbeitung mit `sharp` und `ffmpeg-static`.
-- `tools/foto-admin/server.mjs` – lokaler Server mit API für Upload, Sortieren, Löschen und Veröffentlichen.
+- `tools/foto-admin/lib/git.mjs` – Git-Aufrufe, Fehlererkennung und verständliche Hilfetexte bei
+  Anmeldungs-, Identitäts- oder Netzwerkfehlern.
+- `tools/foto-admin/server.mjs` – lokaler Server mit API für Upload, Termine, Sortieren, Löschen,
+  Verwerfen und Veröffentlichen.
 - `tools/foto-admin/public/` – Oberfläche der Foto-Verwaltung.
 
 ### Zusammenarbeit
@@ -128,17 +148,19 @@ kurz „Aktualisieren“ in der Oberfläche bzw. `git pull` ausführen, damit be
 
 ## Inhalte pflegen
 
-- **Termine:** stehen direkt in `site/index.html` im `<ol id="event-list">` als `<li class="event-row">`.
-  Vergangene Termine werden nicht automatisch ausgeblendet und müssen bei Bedarf entfernt werden.
-- **Hero und Galerie:** werden über die Foto-Verwaltung gepflegt (siehe oben). Das Ergebnis steht statisch
-  in `site/index.html`, damit die Seite ohne Layoutverschiebung lädt.
+- **Termine:** werden in der Foto-Verwaltung im Abschnitt „Termine“ bearbeitet (Zeilen hinzufügen/löschen,
+  Datum, Wochentag und Uhrzeit ändern). Vergangene Termine werden nicht automatisch ausgeblendet und müssen
+  bei Bedarf manuell gelöscht werden.
+- **Hero und Galerie:** werden über die Foto-Verwaltung gepflegt (siehe oben).
+- Das Ergebnis steht statisch in `site/index.html` (Termine als `<li class="event-row">`), damit die Seite
+  ohne Layoutverschiebung lädt.
 - **Kontaktdaten** (E-Mail, Telefon, Facebook, Adresse) stehen direkt in `site/kontakt/index.html`.
 
 ## Design & Aufbau
 
 - **Minimalistisch in Schwarz-Weiß**: weißer Hintergrund, schwarze Systemschrift, feine graue Linien, viel Weißraum.
 - **Startseite**: Hero („Die Jam Session im Agnesviertel Köln“ + großes Bild/Video), Termine 2027, Galerie mit Lightbox.
-- **Termine**: nur Datum, Wochentag und Uhrzeit (20–22 Uhr), Hinweis „Eintritt frei“.
+- **Termine**: Datum, Wochentag und Uhrzeit (frei über die Verwaltung editierbar), Hinweis „Eintritt frei“.
 - **Galerie & Lightbox**: Hero und die weiteren Galerie-Medien in einem Raster mit drei Spalten (mobil eine Spalte).
   Alle Medien öffnen sich in der Vollbildansicht (Hero zuerst, dann die Galerie in Reihenfolge;
   Zähler „1 / n“, keine Bildunterschriften). Navigation per Pfeiltasten, Pfeil-Buttons und auf dem Handy
