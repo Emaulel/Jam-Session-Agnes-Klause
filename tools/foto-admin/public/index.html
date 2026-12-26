@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fotos verwalten – Jam Session Agnes Klause</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<header class="admin-header">
+  <div class="admin-title">
+    <h1>Fotos verwalten</h1>
+    <p class="subtitle">Jam Session Agnes Klause</p>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-quiet" id="refresh-btn" type="button">Aktualisieren</button>
+    <a class="btn" href="/" target="_blank" rel="noopener">Vorschau öffnen</a>
+    <button class="btn btn-primary" id="publish-btn" type="button">Veröffentlichen</button>
+  </div>
+</header>
+
+<div class="status-row">
+  <span class="badge" id="status-badge">Lade …</span>
+  <p class="global-status" id="global-status" role="status" aria-live="polite"></p>
+</div>
+
+<details class="log-details" id="log-details" hidden>
+  <summary>Git-Ausgabe anzeigen</summary>
+  <pre id="publish-log"></pre>
+</details>
+
+<main>
+  <section class="panel" aria-labelledby="hero-heading">
+    <div class="panel-head">
+      <div>
+        <h2 id="hero-heading">Hero</h2>
+        <p>Großes Bild bzw. Video oben auf der Startseite. Der Hero kann nur ersetzt werden.</p>
+      </div>
+    </div>
+    <div class="hero-card" id="hero-card">
+      <p class="empty">Lade …</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="gallery-heading">
+    <div class="panel-head">
+      <div>
+        <h2 id="gallery-heading">Galerie</h2>
+        <p>Die Reihenfolge entspricht der Anzeige auf der Startseite. Ziehen am Griff oder Pfeile nutzen.</p>
+      </div>
+    </div>
+
+    <div class="upload-box" id="dropzone">
+      <p><strong>Bilder oder GIFs hierher ziehen</strong></p>
+      <p class="hint">oder <button class="btn btn-small" id="pick-files-btn" type="button">Dateien auswählen</button> – mehrere Dateien möglich.</p>
+      <p class="hint">JPG, PNG, WebP, AVIF oder GIF · neue Bilder werden hinten angehängt.</p>
+    </div>
+
+    <ol class="gallery-list" id="gallery-list"></ol>
+    <p class="empty" id="gallery-empty" hidden>Noch keine Bilder in der Galerie.</p>
+  </section>
+</main>
+
+<footer class="admin-footer">
+  <p>Änderungen werden sofort lokal in der Website gespeichert. „Veröffentlichen“ committet und pusht zu GitHub; die Vollversionen bleiben in der Git-Historie erhalten.</p>
+  <p>Fotos werden beim Hochladen automatisch als Vollversion (max. 2000 px) und als datensparende AVIF-/WebP-Varianten angelegt. GIFs werden in WebM/MP4 plus Vorschaubild umgewandelt.</p>
+</footer>
+
+<input type="file" id="file-picker" hidden>
+<div class="overlay" id="overlay" hidden>
+  <div class="overlay-box" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p id="overlay-text">Bitte warten …</p>
+  </div>
+</div>
+
+<script src="/admin/admin.js"></script>
+</body>
+</html>

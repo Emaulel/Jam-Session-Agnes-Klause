@@ -58,7 +58,7 @@ function assertFile(filePath, label) {
   }
 }
 
-function validateItem(item, kind) {
+function validateItem(item) {
   const id = item.id;
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) {
     throw new Error(`Ungültige Medien-ID: ${id}`);
@@ -76,13 +76,11 @@ function validateItem(item, kind) {
       assertFile(path.join(RESPONSIVE_DIR, `${id}-${width}.webp`), `WebP ${id}-${width}`);
     }
   } else {
-    throw new Error(`Unbekannter Medientyp (${kind}): ${item.kind}`);
+    throw new Error(`Unbekannter Medientyp: ${item.kind}`);
   }
 }
 
 function renderHeroPreload(hero) {
-  const alt = altFor(hero);
-  void alt;
   if (hero.kind === 'video') {
     return `<link rel="preload" as="image" href="assets/video/${hero.id}-poster.webp" fetchpriority="high">`;
   }
@@ -176,14 +174,14 @@ function replaceRegion(html, name, content) {
 
 export function renderIndexHtml(html, manifest) {
   const hero = manifest.hero;
-  validateItem(hero, 'hero');
+  validateItem(hero);
   if (hero.kind !== 'image' && hero.kind !== 'video') {
     throw new Error('Hero muss ein Bild oder Video sein');
   }
   const gallery = Array.isArray(manifest.gallery) ? manifest.gallery : [];
   const seen = new Set([hero.id]);
   for (const item of gallery) {
-    validateItem(item, 'gallery');
+    validateItem(item);
     if (seen.has(item.id)) throw new Error(`Doppelte Medien-ID: ${item.id}`);
     seen.add(item.id);
   }
