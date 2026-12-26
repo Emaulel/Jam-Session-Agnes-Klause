@@ -1,6 +1,6 @@
-# Nur lokal – nicht Teil der Website
-/design/
-/media/
+# Lokale Foto-Verwaltung
+/tools/foto-admin/node_modules/
+/tools/foto-admin/.tmp/
 
 # Editor / OS
 .vscode/
