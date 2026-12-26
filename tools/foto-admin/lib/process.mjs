@@ -21,6 +21,21 @@ function newId(prefix) {
   return `${prefix}-${stamp}-${random}`;
 }
 
+async function safeRemove(filePath) {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    try {
+      await fsp.rm(filePath, { force: true });
+      return;
+    } catch (error) {
+      if (attempt === 9) {
+        console.warn('Temporaere Datei konnte nicht entfernt werden:', filePath, error.message);
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+}
+
 function extOf(filename) {
   return path.extname(String(filename || '')).toLowerCase();
 }
@@ -73,7 +88,7 @@ export async function processImage(inputPath) {
 
     return { id, kind: 'image', width: fullWidth, height: fullHeight };
   } catch (error) {
-    await Promise.all(createdFiles.map((file) => fsp.rm(file, { force: true })));
+    await Promise.all(createdFiles.map((file) => safeRemove(file)));
     throw error;
   }
 }
@@ -153,7 +168,7 @@ export async function processGif(inputPath) {
 
     return { id, kind: 'video', width, height };
   } catch (error) {
-    await Promise.all(createdFiles.map((file) => fsp.rm(file, { force: true })));
+    await Promise.all(createdFiles.map((file) => safeRemove(file)));
     throw error;
   }
 }
@@ -175,7 +190,7 @@ export async function processUpload(buffer, filename) {
     }
     return await processImage(tempPath);
   } finally {
-    await fsp.rm(tempPath, { force: true });
+    await safeRemove(tempPath);
   }
 }
 
