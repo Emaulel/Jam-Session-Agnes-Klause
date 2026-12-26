@@ -65,18 +65,18 @@
   ],
   "gallery": [
     {
-      "id": "02-live-pub",
-      "kind": "image",
-      "alt": "Die Band spielt vor vollem Publikum in der Agnes Klause",
-      "width": 2000,
-      "height": 1500
-    },
-    {
       "id": "03-live-saxophon",
       "kind": "image",
       "alt": "Drei Musiker auf der Bühne: Kontrabass und zwei Saxofone vor einer roten Telefonzelle",
       "width": 1116,
       "height": 882
+    },
+    {
+      "id": "02-live-pub",
+      "kind": "image",
+      "alt": "Die Band spielt vor vollem Publikum in der Agnes Klause",
+      "width": 2000,
+      "height": 1500
     },
     {
       "id": "04-live-buehne",
