@@ -179,9 +179,15 @@ export async function processGif(inputPath) {
 export async function processUpload(buffer, filename) {
   const ext = extOf(filename);
   if (!ALLOWED_EXTENSIONS.has(ext)) {
-    throw new Error('Nicht unterstützter Dateityp. Erlaubt: JPG, PNG, WebP, AVIF, GIF.');
+    const error = new Error('Nicht unterstützter Dateityp. Erlaubt: JPG, PNG, WebP, AVIF, GIF.');
+    error.status = 400;
+    throw error;
   }
-  if (!buffer || !buffer.length) throw new Error('Die Datei ist leer.');
+  if (!buffer || !buffer.length) {
+    const error = new Error('Die Datei ist leer.');
+    error.status = 400;
+    throw error;
+  }
 
   const tempDir = path.join(os.tmpdir(), 'agnes-foto-admin');
   await fsp.mkdir(tempDir, { recursive: true });

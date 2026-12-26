@@ -164,7 +164,7 @@ function sendJson(res, status, payload) {
 }
 
 function sendError(res, error) {
-  const status = error.status || 400;
+  const status = error.status || 500;
   if (status >= 500) console.error(error);
   sendJson(res, status, { error: error.message || 'Unbekannter Fehler.' });
 }
