@@ -6,6 +6,63 @@
     "width": 646,
     "height": 484
   },
+  "events": [
+    {
+      "date": "2027-01-15",
+      "weekday": "Freitag",
+      "time": "20–22 Uhr"
+    },
+    {
+      "date": "2027-02-19",
+      "weekday": "Freitag",
+      "time": "20–22 Uhr"
+    },
+    {
+      "date": "2027-03-19",
+      "weekday": "Freitag",
+      "time": "20–22 Uhr"
+    },
+    {
+      "date": "2027-04-23",
+      "weekday": "Freitag",
+      "time": "20–22 Uhr"
+    },
+    {
+      "date": "2027-05-26",
+      "weekday": "Mittwoch",
+      "time": "20–22 Uhr"
+    },
+    {
+      "date": "2027-06-18",
+      "weekday": "Freitag",
+      "time": "20–22 Uhr"
+    },
+    {
+      "date": "2027-07-09",
+      "weekday": "Freitag",
+      "time": "20–22 Uhr"
+    },
+    {
+      "date": "2027-09-10",
+      "weekday": "Freitag",
+      "time": "20–22 Uhr"
+    },
+    {
+      "date": "2027-10-15",
+      "weekday": "Freitag",
+      "time": "20–22 Uhr"
+    },
+    {
+      "date": "2027-11-19",
+      "weekday": "Freitag",
+      "time": "20–22 Uhr"
+    },
+    {
+      "date": "2027-12-17",
+      "weekday": "Freitag",
+      "time": "20–22 Uhr"
+    }
+  ],
   "gallery": [
     {
       "id": "02-live-pub",

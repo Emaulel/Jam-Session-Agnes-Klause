@@ -10,6 +10,7 @@ import {
   RESPONSIVE_DIR,
   VIDEO_DIR
 } from './config.mjs';
+import { formatGermanDate, normalizeEvents } from './events.mjs';
 import { atomicWrite, readManifest } from './manifest.mjs';
 
 const HERO_SIZES = '(min-width: 1280px) 1192px, 100vw';
@@ -120,6 +121,17 @@ function renderHero(hero) {
   ].join('\n');
 }
 
+function renderEvents(events) {
+  const list = normalizeEvents(events);
+  return list.map((event) => [
+    '<li class="event-row">',
+    `  <time class="event-date" datetime="${escapeHtml(event.date)}">${formatGermanDate(event.date)}</time>`,
+    `  <span class="event-day">${escapeHtml(event.weekday)}</span>`,
+    `  <span class="event-time">${escapeHtml(event.time)}</span>`,
+    '</li>'
+  ].join('\n')).join('\n');
+}
+
 function renderGalleryItem(item) {
   const alt = escapeHtml(altFor(item));
   const id = item.id;
@@ -188,10 +200,12 @@ export function renderIndexHtml(html, manifest) {
 
   const preloadHtml = renderHeroPreload(hero);
   const heroHtml = renderHero(hero);
+  const eventsHtml = renderEvents(manifest.events || []);
   const galleryHtml = gallery.map(renderGalleryItem).join('\n');
 
   let result = replaceRegion(html, 'HERO-PRELOAD', preloadHtml);
   result = replaceRegion(result, 'HERO', heroHtml);
+  result = replaceRegion(result, 'EVENTS', eventsHtml);
   result = replaceRegion(result, 'GALLERY', galleryHtml);
   return result;
 }
