@@ -68,23 +68,26 @@ export async function processImage(inputPath) {
 
     const fullWidth = full.info.width;
     const fullHeight = full.info.height;
-    await fsp.writeFile(fullPath, full.data);
     createdFiles.push(fullPath);
+    await fsp.writeFile(fullPath, full.data);
 
     const widths = IMAGE_WIDTHS.filter((width) => width < fullWidth);
     if (fullWidth <= 1600) widths.push(fullWidth);
     const uniqueWidths = [...new Set(widths)].sort((a, b) => a - b);
 
+    const tasks = [];
     for (const width of uniqueWidths) {
-      const base = sharp(full.data).resize({ width, withoutEnlargement: true });
       const avifPath = path.join(RESPONSIVE_DIR, `${id}-${width}.avif`);
       const webpPath = path.join(RESPONSIVE_DIR, `${id}-${width}.webp`);
-
-      await base.clone().avif({ quality: 52, effort: 5 }).toFile(avifPath);
-      createdFiles.push(avifPath);
-      await base.clone().webp({ quality: 80, effort: 5 }).toFile(webpPath);
-      createdFiles.push(webpPath);
+      createdFiles.push(avifPath, webpPath);
+      tasks.push(
+        sharp(full.data).resize({ width, withoutEnlargement: true }).avif({ quality: 45, effort: 4 }).toFile(avifPath),
+        sharp(full.data).resize({ width, withoutEnlargement: true }).webp({ quality: 80, effort: 4 }).toFile(webpPath)
+      );
     }
+    const results = await Promise.allSettled(tasks);
+    const failed = results.find((result) => result.status === 'rejected');
+    if (failed) throw failed.reason;
 
     return { id, kind: 'image', width: fullWidth, height: fullHeight };
   } catch (error) {
