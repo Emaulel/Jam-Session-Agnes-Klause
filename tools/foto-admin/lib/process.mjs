@@ -28,7 +28,7 @@ async function safeRemove(filePath) {
       return;
     } catch (error) {
       if (attempt === 9) {
-        console.warn('Temporaere Datei konnte nicht entfernt werden:', filePath, error.message);
+        console.warn('Temporäre Datei konnte nicht entfernt werden:', filePath, error.message);
         return;
       }
       await new Promise((resolve) => setTimeout(resolve, 100));
@@ -43,8 +43,8 @@ function extOf(filename) {
 function assertFfmpeg() {
   if (!ffmpegPath || !fs.existsSync(ffmpegPath)) {
     throw new Error(
-      'ffmpeg fehlt. Bitte in tools/foto-admin einmalig "npm install" ausfuehren ' +
-      '(und falls noetig "node node_modules/ffmpeg-static/install.js").'
+      'ffmpeg fehlt. Bitte in tools/foto-admin einmalig "npm install" ausführen ' +
+      '(und falls nötig "node node_modules/ffmpeg-static/install.js").'
     );
   }
 }
@@ -179,7 +179,7 @@ export async function processGif(inputPath) {
 export async function processUpload(buffer, filename) {
   const ext = extOf(filename);
   if (!ALLOWED_EXTENSIONS.has(ext)) {
-    throw new Error('Nicht unterstuetzter Dateityp. Erlaubt: JPG, PNG, WebP, AVIF, GIF.');
+    throw new Error('Nicht unterstützter Dateityp. Erlaubt: JPG, PNG, WebP, AVIF, GIF.');
   }
   if (!buffer || !buffer.length) throw new Error('Die Datei ist leer.');
 

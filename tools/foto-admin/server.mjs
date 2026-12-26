@@ -159,7 +159,7 @@ async function readBody(req, limit) {
     });
     req.on('end', () => {
       if (tooLarge) {
-        const error = new Error(`Datei ist zu gross (max. ${Math.round(limit / 1024 / 1024)} MB).`);
+        const error = new Error(`Datei ist zu groß (max. ${Math.round(limit / 1024 / 1024)} MB).`);
         error.status = 413;
         reject(error);
       } else {
@@ -213,7 +213,7 @@ function handleUpload(req, res, url) {
     }
 
     if (target !== 'gallery') {
-      const error = new Error('Unbekanntes Ziel fuer den Upload.');
+      const error = new Error('Unbekanntes Ziel für den Upload.');
       error.status = 400;
       throw error;
     }
@@ -263,14 +263,14 @@ async function publish(res) {
   const ahead = aheadBefore.code === 0 ? Number.parseInt(aheadBefore.stdout.trim(), 10) || 0 : 0;
 
   if (!dirty && ahead === 0) {
-    sendJson(res, 200, { ok: true, changed: false, message: 'Keine neuen Aenderungen zum Veroeffentlichen.', log });
+    sendJson(res, 200, { ok: true, changed: false, message: 'Keine neuen Änderungen zum Veröffentlichen.', log });
     return;
   }
 
   if (dirty) {
     const add = record(await runGit(['add', '-A', '--', ...MANAGED_PATHS]), 'add');
     if (add.code !== 0) {
-      sendJson(res, 500, { ok: false, error: 'Aenderungen konnten nicht zu Git hinzugefuegt werden.', log });
+      sendJson(res, 500, { ok: false, error: 'Änderungen konnten nicht zu Git hinzugefügt werden.', log });
       return;
     }
     const staged = record(await runGit(['diff', '--cached', '--quiet', '--', ...MANAGED_PATHS]), 'diff --cached --quiet');
@@ -295,7 +295,7 @@ async function publish(res) {
     record(await runGit(['rebase', '--abort']), 'rebase --abort');
     sendJson(res, 409, {
       ok: false,
-      error: 'Abgleich mit GitHub fehlgeschlagen. Bitte Git-Konflikt pruefen und erneut versuchen.',
+      error: 'Abgleich mit GitHub fehlgeschlagen. Bitte Git-Konflikt prüfen und erneut versuchen.',
       log
     });
     return;
@@ -310,7 +310,7 @@ async function publish(res) {
   sendJson(res, 200, {
     ok: true,
     changed: true,
-    message: 'Veroeffentlicht. GitHub Pages deployt die Seite automatisch.',
+    message: 'Veröffentlicht. GitHub Pages deployt die Seite automatisch.',
     log
   });
 }
@@ -334,7 +334,7 @@ async function handleApi(req, res, url) {
     try {
       body = JSON.parse(raw.toString('utf8'));
     } catch {
-      const error = new Error('Ungueltige Anfrage.');
+      const error = new Error('Ungültige Anfrage.');
       error.status = 400;
       throw error;
     }
@@ -447,7 +447,7 @@ async function handleStatic(req, res, url) {
     relative = decodeURIComponent(pathname);
   } catch {
     res.writeHead(400);
-    res.end('Ungueltige URL');
+    res.end('Ungültige URL');
     return;
   }
   if (relative === '/' || relative === '') relative = '/index.html';
@@ -488,7 +488,7 @@ function openBrowser(url) {
       spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
     }
   } catch {
-    // Browser kann auch manuell geoeffnet werden.
+    // Browser kann auch manuell geöffnet werden.
   }
 }
 
