@@ -15,6 +15,7 @@
   <div class="header-actions">
     <button class="btn btn-quiet" id="refresh-btn" type="button">Aktualisieren</button>
     <a class="btn" href="/" target="_blank" rel="noopener">Vorschau öffnen</a>
+    <button class="btn btn-danger" id="discard-btn" type="button" disabled title="Alle nicht veröffentlichten Änderungen an Hero, Terminen und Galerie verwerfen">Alle Änderungen verwerfen</button>
     <button class="btn btn-primary" id="publish-btn" type="button">Veröffentlichen</button>
   </div>
 </header>
@@ -39,6 +40,21 @@
     </div>
     <div class="hero-card" id="hero-card">
       <p class="empty">Lade …</p>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="termine-heading">
+    <div class="panel-head">
+      <div>
+        <h2 id="termine-heading">Termine</h2>
+        <p>Zeilen hinzufügen oder löschen und Datum, Wochentag sowie Uhrzeit direkt bearbeiten. Änderungen werden automatisch gespeichert.</p>
+      </div>
+    </div>
+    <div class="events-list" id="events-list"></div>
+    <p class="empty" id="events-empty" hidden>Keine Termine eingetragen.</p>
+    <div class="events-footer">
+      <button class="btn btn-small" id="add-event-btn" type="button">+ Termin hinzufügen</button>
+      <span class="hint">Neue Zeile wird mit dem nächsten Freitag und 20–22 Uhr angelegt.</span>
     </div>
   </section>
 

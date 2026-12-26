@@ -1,9 +1,12 @@
 (function () {
   'use strict';
 
-  var state = { hero: null, gallery: [], dirty: false, ahead: 0, busy: false };
+  var WEEKDAYS = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
+  var state = { hero: null, events: [], gallery: [], dirty: false, ahead: 0, busy: false };
   var pendingPick = null;
   var draggedId = null;
+  var eventSaveChain = Promise.resolve();
+  var eventsVersion = 0;
 
   function el(id) {
     return document.getElementById(id);
@@ -11,13 +14,17 @@
 
   var els = {
     publishBtn: el('publish-btn'),
+    discardBtn: el('discard-btn'),
     refreshBtn: el('refresh-btn'),
     pickFilesBtn: el('pick-files-btn'),
+    addEventBtn: el('add-event-btn'),
     statusBadge: el('status-badge'),
     globalStatus: el('global-status'),
     logDetails: el('log-details'),
     publishLog: el('publish-log'),
     heroCard: el('hero-card'),
+    eventsList: el('events-list'),
+    eventsEmpty: el('events-empty'),
     galleryList: el('gallery-list'),
     galleryEmpty: el('gallery-empty'),
     dropzone: el('dropzone'),
@@ -68,16 +75,23 @@
     }
     renderControls();
     if (state.hero) renderHero();
+    renderEvents();
     renderGalleryItems();
     renderGalleryEmpty();
   }
 
   function renderControls() {
-    els.publishBtn.disabled = state.busy || !state.hero;
-    els.refreshBtn.disabled = state.busy;
-    els.pickFilesBtn.disabled = state.busy;
-    if (!state.hero) return;
-    if (state.dirty) {
+    var loaded = Boolean(state.hero);
+    els.publishBtn.disabled = state.busy || !loaded;
+    els.discardBtn.disabled = state.busy || !loaded || !state.dirty;
+    els.refreshBtn.disabled = state.busy || !loaded;
+    els.pickFilesBtn.disabled = state.busy || !loaded;
+    els.addEventBtn.disabled = state.busy || !loaded;
+    if (!loaded) return;
+    if (state.dirty && state.ahead > 0) {
+      els.statusBadge.textContent = 'Lokal geändert – noch nicht veröffentlicht';
+      els.statusBadge.classList.add('is-dirty');
+    } else if (state.dirty) {
       els.statusBadge.textContent = 'Lokal geändert – noch nicht veröffentlicht';
       els.statusBadge.classList.add('is-dirty');
     } else if (state.ahead > 0) {
@@ -141,6 +155,147 @@
     meta.appendChild(replace);
 
     els.heroCard.appendChild(meta);
+  }
+
+  function weekdayForIso(value) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(value || '')) return '';
+    var parts = value.split('-').map(Number);
+    var date = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+    return WEEKDAYS[date.getUTCDay()];
+  }
+
+  function isoFromDate(date) {
+    var year = date.getFullYear();
+    var month = String(date.getMonth() + 1).padStart(2, '0');
+    var day = String(date.getDate()).padStart(2, '0');
+    return year + '-' + month + '-' + day;
+  }
+
+  function nextFridayIso() {
+    var date = new Date();
+    date.setHours(12, 0, 0, 0);
+    var day = date.getDay();
+    var diff = (5 - day + 7) % 7;
+    if (diff === 0) diff = 7;
+    date.setDate(date.getDate() + diff);
+    return isoFromDate(date);
+  }
+
+  function makeEventField(labelText, inputType, value, extraClass, maxLength) {
+    var label = document.createElement('label');
+    label.className = 'event-field' + (extraClass ? ' ' + extraClass : '');
+    var caption = document.createElement('span');
+    caption.className = 'field-label';
+    caption.textContent = labelText;
+    var input = document.createElement('input');
+    input.className = 'input';
+    input.type = inputType;
+    input.value = value || '';
+    input.disabled = state.busy;
+    if (maxLength) input.maxLength = maxLength;
+    label.appendChild(caption);
+    label.appendChild(input);
+    return { label: label, input: input };
+  }
+
+  function renderEvents() {
+    els.eventsList.replaceChildren();
+    els.eventsEmpty.hidden = state.events.length > 0;
+
+    state.events.forEach(function (item, index) {
+      var row = document.createElement('div');
+      row.className = 'event-edit-row';
+      row.dataset.index = String(index);
+
+      var dateField = makeEventField('Datum', 'date', item.date, 'event-date-field');
+      var weekdayField = makeEventField('Wochentag', 'text', item.weekday, '', 60);
+      var timeField = makeEventField('Uhrzeit', 'text', item.time, '', 60);
+      var previousDate = item.date;
+
+      dateField.input.addEventListener('change', function () {
+        var value = dateField.input.value;
+        if (!value) {
+          dateField.input.value = previousDate;
+          setStatus('Bitte ein gültiges Datum wählen.', true);
+          return;
+        }
+        previousDate = value;
+        state.events[index].date = value;
+        var weekday = weekdayForIso(value);
+        if (weekday) {
+          state.events[index].weekday = weekday;
+          weekdayField.input.value = weekday;
+        }
+        queueEventsSave();
+      });
+
+      weekdayField.input.addEventListener('change', function () {
+        state.events[index].weekday = weekdayField.input.value;
+        queueEventsSave();
+      });
+
+      timeField.input.addEventListener('change', function () {
+        state.events[index].time = timeField.input.value;
+        queueEventsSave();
+      });
+
+      var remove = makeActionButton('Löschen', 'btn btn-danger event-delete-btn', '', function () {
+        deleteEvent(index);
+      });
+
+      row.appendChild(dateField.label);
+      row.appendChild(weekdayField.label);
+      row.appendChild(timeField.label);
+      row.appendChild(remove);
+      els.eventsList.appendChild(row);
+    });
+  }
+
+  function addEvent() {
+    if (state.busy) return;
+    var date = nextFridayIso();
+    state.events.push({ date: date, weekday: weekdayForIso(date), time: '20–22 Uhr' });
+    renderEvents();
+    queueEventsSave('Termin hinzugefügt. Noch nicht veröffentlicht.');
+  }
+
+  function deleteEvent(index) {
+    if (state.busy) return;
+    if (!window.confirm('Diesen Termin wirklich löschen?')) return;
+    state.events.splice(index, 1);
+    renderEvents();
+    queueEventsSave('Termin gelöscht. Noch nicht veröffentlicht.');
+  }
+
+  function queueEventsSave(message) {
+    eventsVersion += 1;
+    var version = eventsVersion;
+    var snapshot = state.events.map(function (item) {
+      return { date: item.date, weekday: item.weekday, time: item.time };
+    });
+
+    eventSaveChain = eventSaveChain.then(function () {
+      return api('/api/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ events: snapshot })
+      }).then(function (data) {
+        if (version === eventsVersion) {
+          if (Array.isArray(data.events)) state.events = data.events;
+          renderControls();
+          setStatus(message || 'Termine gespeichert. Noch nicht veröffentlicht.');
+        }
+        state.hero = data.hero || state.hero;
+        state.gallery = data.gallery || state.gallery;
+        state.dirty = Boolean(data.dirty);
+        state.ahead = Number(data.ahead) || 0;
+        renderControls();
+      }).catch(function (error) {
+        setStatus(error.message || 'Termine konnten nicht gespeichert werden.', true);
+        return loadState(false);
+      });
+    });
+    return eventSaveChain;
   }
 
   function renderGalleryEmpty() {
@@ -277,15 +432,21 @@
     });
   }
 
+  function renderAll() {
+    renderControls();
+    renderHero();
+    renderEvents();
+    renderGalleryItems();
+    renderGalleryEmpty();
+  }
+
   function applyState(data) {
     state.hero = data.hero;
+    state.events = Array.isArray(data.events) ? data.events : [];
     state.gallery = data.gallery || [];
     state.dirty = Boolean(data.dirty);
     state.ahead = Number(data.ahead) || 0;
-    renderControls();
-    renderHero();
-    renderGalleryItems();
-    renderGalleryEmpty();
+    renderAll();
   }
 
   async function loadState(showMessage) {
@@ -310,6 +471,8 @@
 
   async function uploadFiles(files, action) {
     if (state.busy || !files.length) return;
+    await eventSaveChain;
+    if (state.busy) return;
     setBusy(true, {
       showOverlay: true,
       overlayText: files.length > 1 ? 'Verarbeite 1 von ' + files.length + ' …' : 'Verarbeite ' + files[0].name + ' …'
@@ -369,6 +532,8 @@
 
   async function reorderTo(order) {
     if (state.busy) return;
+    await eventSaveChain;
+    if (state.busy) return;
     setBusy(true);
     try {
       var data = await api('/api/reorder', {
@@ -398,6 +563,8 @@
   async function deleteItem(item) {
     if (state.busy) return;
     if (!window.confirm('Dieses Bild wirklich aus der Website löschen?')) return;
+    await eventSaveChain;
+    if (state.busy) return;
     setBusy(true);
     try {
       var data = await api('/api/gallery/' + encodeURIComponent(item.id), { method: 'DELETE' });
@@ -410,7 +577,34 @@
     }
   }
 
+  async function discardAll() {
+    if (state.busy) return;
+    await eventSaveChain;
+    if (state.busy) return;
+    if (!state.dirty) {
+      setStatus('Keine ungespeicherten Änderungen vorhanden.');
+      return;
+    }
+    if (!window.confirm('Wirklich ALLE nicht veröffentlichten Änderungen verwerfen? Hero, Termine und Galerie werden auf den zuletzt gespeicherten Stand zurückgesetzt.')) return;
+    setLog(null);
+    setBusy(true, { showOverlay: true, overlayText: 'Verwerfe Änderungen …' });
+    setStatus('');
+    try {
+      var result = await api('/api/discard', { method: 'POST' });
+      eventsVersion += 1;
+      applyState(result);
+      setStatus(result.message || 'Alle Änderungen wurden verworfen.');
+    } catch (error) {
+      setStatus(error.message || 'Änderungen konnten nicht verworfen werden.', true);
+      if (error.log) setLog(error.log);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function publish() {
+    if (state.busy) return;
+    await eventSaveChain;
     if (state.busy) return;
     if (!window.confirm('Änderungen jetzt committen und zu GitHub pushen?')) return;
     setLog(null);
@@ -431,9 +625,14 @@
   }
 
   els.publishBtn.addEventListener('click', publish);
-  els.refreshBtn.addEventListener('click', function () {
-    if (!state.busy) loadState(true);
+  els.discardBtn.addEventListener('click', discardAll);
+  els.refreshBtn.addEventListener('click', async function () {
+    if (state.busy) return;
+    await eventSaveChain;
+    if (state.busy) return;
+    loadState(true);
   });
+  els.addEventBtn.addEventListener('click', addEvent);
   els.pickFilesBtn.addEventListener('click', function () {
     pickFile({ type: 'add' });
   });
@@ -491,7 +690,9 @@
   });
 
   els.publishBtn.disabled = true;
+  els.discardBtn.disabled = true;
   els.refreshBtn.disabled = true;
   els.pickFilesBtn.disabled = true;
+  els.addEventBtn.disabled = true;
   loadState(false);
 })();

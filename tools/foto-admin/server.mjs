@@ -6,9 +6,18 @@ import {
   ADMIN_DIR,
   DEFAULT_ALT,
   DEFAULT_VIDEO_ALT,
-  ROOT_DIR,
   SITE_DIR
 } from './lib/config.mjs';
+import { normalizeEvents } from './lib/events.mjs';
+import {
+  authHelpMessage,
+  classifyGitError,
+  getGitInfo,
+  getRemoteUrl,
+  identityHelpMessage,
+  networkHelpMessage,
+  runGit
+} from './lib/git.mjs';
 import { generateSite, listImageWidths } from './lib/generate.mjs';
 import { readManifest, writeManifest } from './lib/manifest.mjs';
 import { processUpload, removeItemAssets } from './lib/process.mjs';
@@ -61,42 +70,16 @@ function decorate(item) {
   };
 }
 
-function runGit(args) {
-  return new Promise((resolve) => {
-    const child = spawn('git', args, { cwd: ROOT_DIR, windowsHide: true });
-    let stdout = '';
-    let stderr = '';
-    child.stdout.on('data', (chunk) => { stdout += chunk.toString(); });
-    child.stderr.on('data', (chunk) => { stderr += chunk.toString(); });
-    child.on('error', (error) => resolve({ code: 1, stdout, stderr: `${stderr}${error.message}` }));
-    child.on('close', (code) => resolve({ code, stdout, stderr }));
-  });
-}
-
-async function gitInfo() {
-  const status = await runGit(['status', '--porcelain', '--', ...MANAGED_PATHS]);
-  const dirty = status.code === 0 && status.stdout.trim().length > 0;
-  let ahead = 0;
-  const branchResult = await runGit(['rev-parse', '--abbrev-ref', 'HEAD']);
-  const branch = branchResult.stdout.trim();
-  const refs = ['@{u}'];
-  if (branchResult.code === 0 && branch && branch !== 'HEAD') refs.push(`origin/${branch}`);
-  for (const ref of refs) {
-    const aheadResult = await runGit(['rev-list', '--count', `${ref}..HEAD`]);
-    if (aheadResult.code === 0) {
-      const parsed = Number.parseInt(aheadResult.stdout.trim(), 10);
-      if (Number.isFinite(parsed)) ahead = parsed;
-      break;
-    }
-  }
-  return { dirty, ahead };
-}
-
 async function stateResponse() {
   const manifest = await readManifest();
-  const git = await gitInfo();
+  const git = await getGitInfo(MANAGED_PATHS);
   return {
     hero: decorate(manifest.hero),
+    events: (manifest.events || []).map((event) => ({
+      date: event.date,
+      weekday: event.weekday,
+      time: event.time
+    })),
     gallery: manifest.gallery.map(decorate),
     dirty: git.dirty,
     ahead: git.ahead
@@ -252,50 +235,96 @@ async function publish(res) {
     if (text) log.push(text);
     return result;
   };
+  const failForResult = (result, { committed }) => {
+    const kind = classifyGitError(`${result.stdout}\n${result.stderr}`);
+    if (kind === 'auth') {
+      return { status: 401, error: authHelpMessage({ committed, remoteUrl }) };
+    }
+    if (kind === 'network') {
+      return { status: 503, error: networkHelpMessage() };
+    }
+    if (kind === 'identity') {
+      return { status: 400, error: identityHelpMessage() };
+    }
+    return null;
+  };
 
-  const status = record(await runGit(['status', '--porcelain', '--', ...MANAGED_PATHS]), 'status');
-  if (status.code !== 0) {
-    sendJson(res, 500, { ok: false, error: 'Git-Status konnte nicht gelesen werden.', log });
-    return;
-  }
-  const dirty = status.stdout.trim().length > 0;
-  const aheadBefore = record(await runGit(['rev-list', '--count', '@{u}..HEAD']), 'rev-list --count @{u}..HEAD');
-  const ahead = aheadBefore.code === 0 ? Number.parseInt(aheadBefore.stdout.trim(), 10) || 0 : 0;
-
-  if (!dirty && ahead === 0) {
+  const info = await getGitInfo(MANAGED_PATHS);
+  if (!info.dirty && info.ahead === 0) {
     sendJson(res, 200, { ok: true, changed: false, message: 'Keine neuen Änderungen zum Veröffentlichen.', log });
     return;
   }
 
-  if (dirty) {
+  const branch = info.branch;
+  if (!branch || branch === 'HEAD') {
+    sendJson(res, 500, { ok: false, error: 'Aktueller Git-Branch konnte nicht ermittelt werden.', log });
+    return;
+  }
+
+  const remoteUrl = await getRemoteUrl();
+  const preflight = record(
+    await runGit(['push', '--dry-run', 'origin', `HEAD:${branch}`]),
+    `push --dry-run origin ${branch}`
+  );
+  if (preflight.code !== 0) {
+    const kind = classifyGitError(`${preflight.stdout}\n${preflight.stderr}`);
+    if (kind === 'non-fast-forward') {
+      // Der Remote ist nur weiter; nach dem Commit gleicht pull --rebase ab.
+    } else {
+      const failure = failForResult(preflight, { committed: false });
+      if (failure) {
+        sendJson(res, failure.status, { ok: false, error: failure.error, log });
+      } else {
+        sendJson(res, 500, {
+          ok: false,
+          error: 'Vorabprüfung des Pushs fehlgeschlagen. Bitte die Git-Ausgabe prüfen und erneut versuchen.',
+          log
+        });
+      }
+      return;
+    }
+  }
+
+  let committed = false;
+  if (info.dirty) {
     const add = record(await runGit(['add', '-A', '--', ...MANAGED_PATHS]), 'add');
     if (add.code !== 0) {
       sendJson(res, 500, { ok: false, error: 'Änderungen konnten nicht zu Git hinzugefügt werden.', log });
       return;
     }
     const staged = record(await runGit(['diff', '--cached', '--quiet', '--', ...MANAGED_PATHS]), 'diff --cached --quiet');
-    if (staged.code !== 0) {
+    if (staged.code > 1) {
+      sendJson(res, 500, { ok: false, error: 'Git-Status konnte nicht geprüft werden.', log });
+      return;
+    }
+    if (staged.code === 1) {
       const commit = record(await runGit(['commit', '-m', 'Website: Medien aktualisieren']), 'commit');
       if (commit.code !== 0) {
-        sendJson(res, 500, { ok: false, error: 'Commit fehlgeschlagen.', log });
+        const failure = failForResult(commit, { committed: false });
+        sendJson(res, failure ? failure.status : 500, {
+          ok: false,
+          error: failure ? failure.error : 'Commit fehlgeschlagen. Bitte die Git-Ausgabe prüfen.',
+          log
+        });
         return;
       }
+      committed = true;
     }
-  }
-
-  const branchResult = record(await runGit(['rev-parse', '--abbrev-ref', 'HEAD']), 'rev-parse --abbrev-ref HEAD');
-  const branch = branchResult.stdout.trim();
-  if (branchResult.code !== 0 || !branch || branch === 'HEAD') {
-    sendJson(res, 500, { ok: false, error: 'Aktueller Git-Branch konnte nicht ermittelt werden.', log });
-    return;
   }
 
   const pull = record(await runGit(['pull', '--rebase', 'origin', branch]), `pull --rebase origin ${branch}`);
   if (pull.code !== 0) {
+    const failure = failForResult(pull, { committed: true });
+    if (failure) {
+      sendJson(res, failure.status, { ok: false, error: failure.error, log });
+      return;
+    }
     record(await runGit(['rebase', '--abort']), 'rebase --abort');
     sendJson(res, 409, {
       ok: false,
-      error: 'Abgleich mit GitHub fehlgeschlagen. Bitte Git-Konflikt prüfen und erneut versuchen.',
+      error: committed
+        ? 'Abgleich mit GitHub fehlgeschlagen (z. B. Git-Konflikt). Der Commit ist lokal vorhanden; bitte Git-Ausgabe prüfen und erneut versuchen.'
+        : 'Abgleich mit GitHub fehlgeschlagen (z. B. Git-Konflikt). Bitte Git-Ausgabe prüfen und erneut versuchen.',
       log
     });
     return;
@@ -303,7 +332,12 @@ async function publish(res) {
 
   const push = record(await runGit(['push', 'origin', branch]), `push origin ${branch}`);
   if (push.code !== 0) {
-    sendJson(res, 500, { ok: false, error: 'Push zu GitHub fehlgeschlagen.', log });
+    const failure = failForResult(push, { committed: true });
+    sendJson(res, failure ? failure.status : 500, {
+      ok: false,
+      error: failure ? failure.error : 'Push zu GitHub fehlgeschlagen. Bitte die Git-Ausgabe prüfen.',
+      log
+    });
     return;
   }
 
@@ -313,6 +347,43 @@ async function publish(res) {
     message: 'Veröffentlicht. GitHub Pages deployt die Seite automatisch.',
     log
   });
+}
+
+async function discardChanges(res) {
+  const log = [];
+  const record = (result, label) => {
+    log.push(`$ git ${label}`);
+    const text = `${result.stdout}${result.stderr}`.trim();
+    if (text) log.push(text);
+    return result;
+  };
+
+  const status = record(await runGit(['status', '--porcelain', '--', ...MANAGED_PATHS]), 'status');
+  if (status.code !== 0) {
+    sendJson(res, 500, { ok: false, error: 'Git-Status konnte nicht gelesen werden.', log });
+    return;
+  }
+  if (!status.stdout.trim()) {
+    const state = await stateResponse();
+    sendJson(res, 200, { ...state, message: 'Keine ungespeicherten Änderungen vorhanden.' });
+    return;
+  }
+
+  const steps = [
+    { args: ['reset', '--quiet', 'HEAD', '--', ...MANAGED_PATHS], label: 'reset HEAD -- ...' },
+    { args: ['checkout', '--', ...MANAGED_PATHS], label: 'checkout -- ...' },
+    { args: ['clean', '-fd', '--', 'site'], label: 'clean -fd -- site' }
+  ];
+  for (const step of steps) {
+    const result = record(await runGit(step.args), step.label);
+    if (result.code !== 0) {
+      sendJson(res, 500, { ok: false, error: 'Änderungen konnten nicht verworfen werden.', log });
+      return;
+    }
+  }
+
+  const state = await stateResponse();
+  sendJson(res, 200, { ...state, message: 'Alle nicht veröffentlichten Änderungen wurden verworfen.' });
 }
 
 async function handleApi(req, res, url) {
@@ -325,6 +396,35 @@ async function handleApi(req, res, url) {
 
   if (pathname === '/api/upload' && req.method === 'POST') {
     await handleUpload(req, res, url);
+    return;
+  }
+
+  if (pathname === '/api/events' && req.method === 'POST') {
+    const raw = await readBody(req, 1024 * 1024);
+    let body;
+    try {
+      body = JSON.parse(raw.toString('utf8'));
+    } catch {
+      const error = new Error('Ungültige Anfrage.');
+      error.status = 400;
+      throw error;
+    }
+    let events;
+    try {
+      events = normalizeEvents(body.events);
+    } catch (error) {
+      error.status = 400;
+      throw error;
+    }
+    const state = await applyManifest(async (next) => {
+      next.events = events;
+    });
+    sendJson(res, 200, state);
+    return;
+  }
+
+  if (pathname === '/api/discard' && req.method === 'POST') {
+    await discardChanges(res);
     return;
   }
 
