@@ -9,7 +9,9 @@
   <link rel="icon" href="assets/img/favicon-192.png" type="image/png" sizes="192x192">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <!-- HERO-PRELOAD:START -->
   <link rel="preload" as="image" href="assets/video/01-live-jam-poster.webp" fetchpriority="high">
+  <!-- HERO-PRELOAD:END -->
   <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
@@ -31,12 +33,14 @@
 
   <section class="hero page">
     <h1>Die Jam Session im Agnesviertel Köln</h1>
+    <!-- HERO:START -->
     <button class="hero-open" type="button" data-full="assets/video/01-live-jam.mp4" data-type="video" data-poster="assets/video/01-live-jam-poster.webp" data-alt="Animierte Aufnahme einer Jam-Session: Die Band spielt vor Publikum" aria-label="Video vergrößern">
       <video class="hero-img" autoplay muted loop playsinline preload="auto" poster="assets/video/01-live-jam-poster.webp" width="646" height="484" aria-label="Animierte Aufnahme einer Jam-Session: Die Band spielt vor Publikum">
         <source src="assets/video/01-live-jam.webm" type="video/webm">
         <source src="assets/video/01-live-jam.mp4" type="video/mp4">
       </video>
     </button>
+    <!-- HERO:END -->
   </section>
 
   <section id="termine" class="section page" aria-labelledby="termine-title">
@@ -108,6 +112,7 @@
       <h2 id="bilder-title">Bilder</h2>
     </div>
     <div class="gallery" id="gallery-grid">
+      <!-- GALLERY:START -->
       <figure class="gallery-item">
         <button class="gallery-open" type="button" data-full="assets/img/02-live-pub.jpg" data-type="image" data-alt="Die Band spielt vor vollem Publikum in der Agnes Klause" aria-label="Bild vergrößern: Die Band spielt vor vollem Publikum in der Agnes Klause">
           <picture>
@@ -188,6 +193,7 @@
           </picture>
         </button>
       </figure>
+      <!-- GALLERY:END -->
     </div>
   </section>
 

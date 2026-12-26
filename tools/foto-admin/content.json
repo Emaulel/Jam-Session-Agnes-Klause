@@ -1,0 +1,74 @@
+{
+  "hero": {
+    "id": "01-live-jam",
+    "kind": "video",
+    "alt": "Animierte Aufnahme einer Jam-Session: Die Band spielt vor Publikum",
+    "width": 646,
+    "height": 484
+  },
+  "gallery": [
+    {
+      "id": "02-live-pub",
+      "kind": "image",
+      "alt": "Die Band spielt vor vollem Publikum in der Agnes Klause",
+      "width": 2000,
+      "height": 1500
+    },
+    {
+      "id": "03-live-saxophon",
+      "kind": "image",
+      "alt": "Drei Musiker auf der Bühne: Kontrabass und zwei Saxofone vor einer roten Telefonzelle",
+      "width": 1116,
+      "height": 882
+    },
+    {
+      "id": "04-live-buehne",
+      "kind": "image",
+      "alt": "Band mit Sängerin, Baritonsaxofon, Gitarre, Schlagzeug und Keyboard bei einem Live-Auftritt",
+      "width": 2000,
+      "height": 1500
+    },
+    {
+      "id": "05-live-session",
+      "kind": "image",
+      "alt": "Musiker bei einer Live-Jam-Session in der Agnes Klause",
+      "width": 2000,
+      "height": 1125
+    },
+    {
+      "id": "06-live-saxophon-publikum",
+      "kind": "image",
+      "alt": "Saxofonist spielt vor Publikum in der Agnes Klause",
+      "width": 2000,
+      "height": 1128
+    },
+    {
+      "id": "07-live-session",
+      "kind": "video",
+      "alt": "Jam-Session-Musiker bei einem Live-Auftritt",
+      "width": 830,
+      "height": 624
+    },
+    {
+      "id": "08-live-band",
+      "kind": "image",
+      "alt": "Band mit Sängerin, Schlagzeuger und Keyboarder bei einem Live-Auftritt",
+      "width": 2000,
+      "height": 1500
+    },
+    {
+      "id": "09-live-ensemble",
+      "kind": "image",
+      "alt": "Sängerin mit Musikerinnen und Musikern bei der Jam Session",
+      "width": 2000,
+      "height": 1500
+    },
+    {
+      "id": "10-live-saxophon-kontrabass",
+      "kind": "image",
+      "alt": "Saxofonist und Kontrabassist spielen vor Publikum",
+      "width": 2000,
+      "height": 1500
+    }
+  ]
+}

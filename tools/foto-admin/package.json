@@ -1,0 +1,15 @@
+{
+  "name": "agnes-foto-admin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lokale Foto-Verwaltung fuer die Website der Jam Session Agnes Klause",
+  "scripts": {
+    "start": "node server.mjs",
+    "generate": "node lib/generate.mjs"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "sharp": "^0.34.5"
+  }
+}
